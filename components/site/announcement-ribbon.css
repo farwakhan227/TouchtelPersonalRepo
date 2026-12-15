@@ -1,0 +1,36 @@
+.announcement-ribbon {
+  overflow: hidden;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0.04) 48%, rgba(94, 0, 12, 0.14) 52%, rgba(94, 0, 12, 0.24)),
+    linear-gradient(110deg, #e9ac18 0%, #ed7915 28%, #ed0014 62%, #870015 100%);
+  color: #fff;
+  border-bottom: 1px solid #920012;
+  box-shadow: inset 0 1px 0 rgba(255, 235, 166, 0.45), 0 2px 5px rgba(91, 0, 13, 0.2);
+  text-shadow: 0 1px 2px #65000d, 0 0 4px rgba(65, 0, 8, 0.65);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 26px;
+}
+.announcement-ribbon__track {
+  display: flex;
+  width: max-content;
+  animation: announcement-scroll 30s linear infinite;
+  will-change: transform;
+}
+.announcement-ribbon__group {
+  display: flex;
+  flex-shrink: 0;
+  justify-content: space-around;
+  min-width: 100vw;
+}
+.announcement-ribbon__group span { padding: 0 32px; white-space: nowrap; }
+@keyframes announcement-scroll {
+  to { transform: translateX(-50%); }
+}
+@media (max-width: 600px) {
+  .announcement-ribbon { font-size: 11px; line-height: 24px; }
+  .announcement-ribbon__group span { padding: 0 20px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .announcement-ribbon__track { animation: none; will-change: auto; }
+}

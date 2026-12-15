@@ -1,0 +1,87 @@
+.home-hero{position:relative;isolation:isolate;overflow:hidden;background:#fff;color:var(--ink);width:100%}
+.home-hero .home-hero-waves{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1;fill:none;stroke:#8e9aa6;stroke-width:1.4;opacity:.12}
+.home-hero .home-hero-wave-back{transform-origin:center;animation:home-wave-drift 24s ease-in-out infinite alternate}
+.home-hero .home-hero-wave-front{transform-origin:center;animation:home-wave-drift 31s ease-in-out -12s infinite alternate-reverse}
+.home-hero .home-hero-wave-middle{transform-origin:center;animation:home-wave-rise 28s ease-in-out -8s infinite alternate}
+.home-hero .home-hero-wave-accent{stroke:#ed0014;opacity:.45}
+.home-hero .home-hero-stage{display:grid;min-width:0}
+.home-hero .home-hero-slide{grid-area:1/1;display:grid;grid-template-columns:minmax(0,.48fr) minmax(0,.52fr);align-items:center;min-width:0;min-height:420px;padding:24px 0 52px;opacity:0;pointer-events:none;transition:opacity 800ms ease-in-out}
+.home-hero .home-hero-slide.is-active{opacity:1;pointer-events:auto;z-index:1}
+.home-hero .home-hero-copy{min-width:0;position:relative;z-index:2;padding:0 20px 0 0;max-width:590px}
+.home-hero .home-hero-copy>*{opacity:0;transform:translateY(16px);transition:opacity 650ms ease-in-out,transform 650ms ease-in-out;transition-delay:0ms}
+.home-hero .is-active .home-hero-copy>*{opacity:1;transform:translateY(0)}
+.home-hero .is-active .home-hero-copy>:nth-child(2){transition-delay:100ms}
+.home-hero .is-active .home-hero-copy>:nth-child(3){transition-delay:200ms}
+.home-hero .is-active .home-hero-copy>:nth-child(4){transition-delay:300ms}
+.home-hero .home-hero-eyebrow{font-size:12px;font-weight:700;line-height:1.5;letter-spacing:2px;color:#bd0011;margin:0 0 20px}
+.home-hero .home-hero-copy :is(h1,h2){font-size:clamp(40px,4.8vw,70px);font-weight:800;line-height:1.04;letter-spacing:-2px;margin:0}
+.home-hero .home-hero-copy :is(h1,h2) em{display:block;font-size:1em;color:var(--red);font-style:normal}
+.home-hero .home-hero-description{max-width:430px;font-size:17px;line-height:1.7;color:var(--muted);margin:24px 0 28px}
+.home-hero .home-hero-action a{display:inline-flex;align-items:center;justify-content:center;gap:14px;min-height:48px;padding:13px 24px;border-radius:6px;background:var(--red);color:#fff;font-size:14px;font-weight:700;line-height:1.4;transition:background 180ms ease-in-out}
+.home-hero .home-hero-action a:hover{background:#c90012}
+.home-hero .home-hero-product{min-width:0;opacity:0;transform:translateX(64px) scale(.98);transition:opacity 900ms ease-in-out,transform 900ms cubic-bezier(.4,0,.2,1)}
+.home-hero .is-active .home-hero-product{opacity:1;transform:translateX(0) scale(1)}
+.home-hero .home-hero-product img{display:block;width:100%;height:360px;object-fit:contain;object-position:center;max-width:100%}
+.home-hero .home-hero-copy.home-hero-sentence :is(h1,h2){font-size:clamp(30px,3.2vw,46px);line-height:1.12;letter-spacing:-1.1px}
+.home-hero .home-hero-copy.home-hero-sentence .home-hero-description{max-width:520px}
+.home-top{padding:24px 0 4px}
+.home-top .featured{margin-top:0}
+.home-top .home-local{margin:0 0 14px}
+.home-support{padding-top:8px}
+.home-hero .home-hero-indicators{position:absolute;bottom:20px;left:50%;transform:translateX(-50%);display:flex;gap:2px;z-index:3}
+.home-hero .home-hero-indicators button{display:grid;place-items:center;width:44px;height:44px;padding:0;background:transparent;border:0;border-radius:50%}
+.home-hero .home-hero-indicators span{width:8px;height:8px;border-radius:20px;background:#d6d9de;transition:width 250ms ease-in-out,background 250ms ease-in-out}
+.home-hero .home-hero-indicators [aria-pressed=true] span{width:25px;background:var(--red)}
+.home-hero :is(a,button):focus-visible{outline:3px solid #1976d2;outline-offset:4px}
+@keyframes home-wave-drift{from{transform:translate(-25px,0) scale(1.02)}to{transform:translate(30px,12px) scale(1.06)}}
+@keyframes home-wave-rise{from{transform:translate(10px,-15px)}to{transform:translate(-20px,18px)}}
+@media(max-width:1100px){.home-hero .home-hero-slide{min-height:380px}.home-hero .home-hero-copy :is(h1,h2){font-size:40px}.home-hero .home-hero-copy.home-hero-sentence :is(h1,h2){font-size:36px}.home-hero .home-hero-product img{height:340px}.home-hero .home-hero-description{font-size:16px}}
+@media(max-width:799px){.home-hero .home-hero-slide{grid-template-columns:1fr;align-content:start;gap:20px;min-height:0;padding:24px 0 52px}.home-hero .home-hero-copy{padding:0;max-width:550px}.home-hero .home-hero-copy :is(h1,h2){font-size:34px;letter-spacing:-.8px}.home-hero .home-hero-copy.home-hero-sentence :is(h1,h2){font-size:32px}.home-hero .home-hero-description{margin:16px 0 20px;max-width:480px}.home-hero .home-hero-product{width:100%;max-width:520px;justify-self:center}.home-hero .home-hero-product img{height:240px}.home-hero .home-hero-waves{opacity:.08}.home-hero .home-hero-indicators{bottom:12px}.home-top{padding-top:20px}}
+@media(max-width:479px){.home-hero .home-hero-copy :is(h1,h2),.home-hero .home-hero-copy.home-hero-sentence :is(h1,h2){font-size:28px;letter-spacing:-.6px}.home-hero .home-hero-description{font-size:15px;line-height:1.6}.home-hero .home-hero-product img{height:200px}.home-hero .home-hero-slide{gap:12px;padding-top:22px}.home-hero .home-hero-action a{padding:13px 20px}}
+.home-approach{background:#f7f8fa;padding:54px 0}.home-approach .home-hero-eyebrow{font-size:12px;font-weight:700;letter-spacing:2px;color:#bd0011}.home-approach h2{font-size:clamp(28px,3vw,40px);letter-spacing:-1px;margin:8px 0 12px}.home-approach-intro{max-width:640px;color:var(--muted);line-height:1.7;margin-bottom:28px}.home-approach ol{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;list-style:none;padding:0;margin:0}.home-approach li{background:#fff;border:1px solid var(--line);border-radius:8px;padding:22px}.home-approach li span{color:var(--red);font-weight:800;font-size:13px;letter-spacing:1px}.home-approach h3{font-size:20px;margin:8px 0 10px}.home-approach li p{color:var(--muted);line-height:1.7;font-size:15px}.home-local{max-width:760px;color:var(--muted);line-height:1.7;margin:28px 0 8px}
+@media(max-width:799px){.home-approach ol{grid-template-columns:1fr}.home-top .filters{flex-wrap:wrap;overflow:visible;width:100%;gap:0 14px}.home-top .filters button{min-height:40px}}
+@media(prefers-reduced-motion:reduce){.home-hero .home-hero-waves g{animation:none}.home-hero .home-hero-slide,.home-hero .home-hero-copy>*,.home-hero .home-hero-product{transform:none;transition:opacity 150ms linear;transition-delay:0ms}.home-hero .home-hero-indicators span,.home-hero .home-hero-action a{transition:none}}
+.home-support .trust .home-feature-icon{display:block;width:38px;height:38px;object-fit:contain;background:transparent;flex-shrink:0}@media(max-width:1000px){.home-support .trust .home-feature-icon{width:30px}}
+
+/* Match the larger image space used by internal page heroes. */
+@media (min-width: 800px) {
+  .home-hero .home-hero-slide { column-gap: clamp(24px, 3vw, 48px); }
+  .home-hero .home-hero-copy { padding-right: 0; top: 32px; }
+  .home-hero:not(.internal-page-hero) .home-hero-product { position: relative; align-self: stretch; min-height: clamp(320px, 28vw, 400px); }
+  .home-hero:not(.internal-page-hero) .home-hero-product img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: center; }
+}
+@media (max-width: 799px) {
+  .home-hero:not(.internal-page-hero) .home-hero-product img { height: 300px; }
+}
+/* Layer promotions within the existing artwork space without changing hero height. */
+.home-hero .hero-promo-composition{position:relative;isolation:isolate}
+.home-hero .hero-promo{position:absolute;top:2%;right:2%;width:70%;z-index:0;pointer-events:none;animation:hero-promo-float 5s ease-in-out infinite}
+.home-hero .home-hero-product .hero-promo img.hero-promo-asset,.home-hero .home-hero-promo-anchor .hero-promo img.hero-promo-asset{position:static;display:block;width:100%;height:auto;max-width:100%;object-fit:contain}
+.home-hero .hero-promo-composition > img{position:relative;z-index:1;object-position:left bottom}
+.home-hero .hero-promo-composition .internal-page-hero__images{z-index:1}
+.home-hero .hero-promo-repair .hero-promo{top:0;right:0;width:78%}
+.home-hero .hero-promo-repair .hero-promo img.hero-promo-asset{aspect-ratio:1672/941}
+@media(min-width:800px){
+  .home-hero:not(.internal-page-hero) .hero-promo-composition > img{inset:0;width:100%;height:100%;object-position:center}
+  .internal-page-hero.home-hero .hero-promo-composition .internal-page-hero__images img{inset:auto auto 0 0;width:90%;height:72%;object-position:left bottom}
+}
+@media(max-width:799px){
+  .home-hero .hero-promo{width:76%;top:0}
+  .home-hero:not(.internal-page-hero) .hero-promo-composition > img{object-fit:contain;object-position:center;padding:0}
+  .internal-page-hero.home-hero .hero-promo-composition .internal-page-hero__images img{object-fit:contain;object-position:left bottom;padding-top:80px;padding-right:8%}
+}
+@keyframes hero-promo-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@media(prefers-reduced-motion:reduce){.home-hero .hero-promo{animation:none;transform:none}}
+
+/* A persistent offer overlay sits outside the rotating slides. */
+.home-hero .home-hero-promo-stage{position:relative}
+.home-hero .home-hero-promo-overlay{position:absolute;inset:24px 0 52px;display:grid;grid-template-columns:minmax(0,.48fr) minmax(0,.52fr);z-index:2;pointer-events:none}
+.home-hero .home-hero-promo-anchor{position:relative;grid-column:2;min-width:0}
+@media(min-width:800px){.home-hero .home-hero-promo-overlay{column-gap:clamp(24px,3vw,48px)}}
+@media(max-width:799px){
+  .home-hero .home-hero-promo-overlay{inset:auto 0 52px;height:300px;grid-template-columns:1fr}
+  .home-hero .home-hero-promo-anchor{grid-column:1;width:100%;max-width:520px;justify-self:center}
+}
+.home-hero:not(.internal-page-hero) .hero-promo-trigger{right:0;opacity:.5;scale:.92;transform-origin:right center;transition:opacity 220ms ease,scale 220ms ease}
+.home-hero:not(.internal-page-hero) .hero-promo-trigger:is(:hover,:focus-visible){opacity:1;scale:1}
+@media(prefers-reduced-motion:reduce){.home-hero:not(.internal-page-hero) .hero-promo-trigger{transition:none}}

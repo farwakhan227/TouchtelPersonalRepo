@@ -1,0 +1,15 @@
+.account-shell{margin-top:32px}
+.tracking-card{max-width:760px;margin-inline:auto}
+.tracking-result{margin-top:28px;border-top:1px solid var(--line);padding-top:24px}
+.tracking-result h2{font-size:20px;margin-bottom:16px}
+.tracking-details{margin:0 0 28px}
+.tracking-details>div{display:grid;grid-template-columns:150px minmax(0,1fr);gap:16px;border-bottom:1px solid var(--line);padding:12px 0;font-size:14px;line-height:1.6}
+.tracking-details dt{color:var(--muted)}
+.tracking-details dd{margin:0;overflow-wrap:anywhere}
+.tracking-timeline{list-style:none;margin:0;padding:0 0 0 10px}
+.tracking-timeline li{position:relative;border-left:2px solid var(--line);padding:0 0 24px 24px;font-size:14px}
+.tracking-timeline li:last-child{padding-bottom:0}
+.tracking-timeline li::before{content:'';position:absolute;left:-6px;top:4px;width:10px;height:10px;border-radius:50%;background:var(--red)}
+.tracking-timeline strong,.tracking-timeline time{display:block;line-height:1.6}
+.tracking-timeline time{color:var(--muted);font-size:12px;margin-top:4px}
+@media(max-width:479px){.tracking-details>div{grid-template-columns:1fr;gap:4px}.tracking-card{padding:20px}}

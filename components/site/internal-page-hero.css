@@ -1,0 +1,79 @@
+.internal-page-hero .home-hero-subtitle {
+  font-size: clamp(22px, 2.5vw, 32px);
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.6px;
+  margin: 14px 0 0;
+}
+.internal-page-hero .home-hero-subtitle em {
+  color: var(--red);
+  font-style: normal;
+}
+.internal-page-hero.home-hero-sentence .home-hero-copy :is(h1, h2) {
+  font-size: clamp(32px, 3.2vw, 46px);
+  line-height: 1.15;
+  letter-spacing: -1px;
+}
+.internal-page-hero.home-hero-sentence .home-hero-copy :is(h1, h2) em {
+  display: inline;
+}
+.internal-page-hero.home-hero-sentence .home-hero-description {
+  max-width: 560px;
+}
+.internal-page-hero .internal-page-hero__caption {
+  margin: 12px 0 0;
+  text-align: center;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.7;
+  letter-spacing: 1px;
+}
+.internal-page-hero .internal-page-hero__caption strong {
+  display: block;
+  color: var(--ink);
+  font-size: 16px;
+  letter-spacing: 0;
+}
+.internal-page-hero .internal-page-hero__images {
+  display: grid;
+  min-width: 0;
+}
+.internal-page-hero .internal-page-hero__images img {
+  grid-area: 1 / 1;
+  min-width: 0;
+  opacity: 0;
+  transform: translateX(20px);
+  transition: opacity 800ms ease-in-out, transform 800ms ease-in-out;
+}
+.internal-page-hero .internal-page-hero__images img.is-active {
+  opacity: 1;
+  transform: translateX(0);
+}
+.internal-page-hero[data-paused=true] .home-hero-waves g {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .internal-page-hero .internal-page-hero__images img {
+    transform: none;
+    transition: none;
+  }
+}
+
+/* Internal heroes have no slide controls requiring extra bottom space. */
+.internal-page-hero.home-hero .home-hero-slide { min-height: 0; padding: 24px 0; }
+@media (max-width: 799px) {
+  .internal-page-hero.home-hero .home-hero-slide { padding: 20px 0; }
+}
+@media (min-width: 800px) {
+  .internal-page-hero.home-hero .home-hero-product img { height: clamp(320px, 28vw, 400px); }
+}
+
+/* Keep larger internal hero slides centered within the available image space. */
+@media (min-width: 800px) {
+  .internal-page-hero.home-hero .home-hero-product { align-self: stretch; display: flex; flex-direction: column; justify-content: center; }
+  .internal-page-hero.home-hero .internal-page-hero__images { position: relative; flex: 1; min-height: clamp(320px, 28vw, 400px); }
+  .internal-page-hero.home-hero .internal-page-hero__images img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: center; }
+}
+@media (max-width: 799px) {
+  .internal-page-hero.home-hero .home-hero-product img { height: 280px; object-fit: contain; }
+}

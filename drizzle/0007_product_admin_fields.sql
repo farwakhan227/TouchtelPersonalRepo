@@ -1,0 +1,19 @@
+ALTER TABLE `products` ADD `device` varchar(120);--> statement-breakpoint
+ALTER TABLE `products` ADD `supplier` varchar(200);--> statement-breakpoint
+ALTER TABLE `products` ADD `supplier_skus` varchar(1000);--> statement-breakpoint
+ALTER TABLE `products` ADD `upc_barcode` varchar(80);--> statement-breakpoint
+ALTER TABLE `products` ADD `physical_location` varchar(200);--> statement-breakpoint
+ALTER TABLE `products` ADD `warranty` varchar(500);--> statement-breakpoint
+ALTER TABLE `products` ADD `warranty_time_frame` varchar(120);--> statement-breakpoint
+ALTER TABLE `products` ADD `tax_class` varchar(120);--> statement-breakpoint
+ALTER TABLE `products` ADD `cost_price_cents` int;--> statement-breakpoint
+ALTER TABLE `products` ADD `retail_price_cents` int;--> statement-breakpoint
+ALTER TABLE `products` ADD `online_price_cents` int;--> statement-breakpoint
+ALTER TABLE `products` ADD `promotional_price_cents` int;--> statement-breakpoint
+ALTER TABLE `products` ADD `minimum_price_cents` int;--> statement-breakpoint
+ALTER TABLE `products` ADD `commission_amount_cents` int;--> statement-breakpoint
+ALTER TABLE `products` ADD `serial_tracking` boolean;--> statement-breakpoint
+ALTER TABLE `products` ADD `stock_warning` boolean;--> statement-breakpoint
+ALTER TABLE `products` ADD `display_on_pos` boolean;--> statement-breakpoint
+ALTER TABLE `products` ADD `reorder_level` int;--> statement-breakpoint
+ALTER TABLE `products` ADD `commission_percent_bps` int;

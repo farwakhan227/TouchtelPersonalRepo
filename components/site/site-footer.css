@@ -1,0 +1,18 @@
+.footer-columns p.footer-about {
+  display: block;
+  max-width: 280px;
+  margin: 0 0 4px;
+}
+
+.repair-footer .footer-logo { width: 100%; max-width: none; aspect-ratio: auto; overflow: visible; background: transparent; }
+.repair-footer .footer-logo img { display: block; width: 100%; max-width: 100%; height: auto; transform: none; }
+@media (min-width: 761px) {
+  .repair-footer .footer-columns { grid-template-columns: 36% .75fr 1fr 1.1fr; }
+}
+@media (min-width: 761px) and (max-width: 1000px) {
+  .repair-footer .footer-columns { grid-template-columns: 35% .75fr 1fr 1.1fr; }
+}
+@media (max-width: 760px) {
+  .repair-footer .footer-logo { width: 62vw; max-width: 100%; }
+}
+.repair-footer .footer-social-links svg { flex-shrink: 0; }

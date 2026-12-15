@@ -1,0 +1,150 @@
+/* Printable invoices: Epson thermal, Brother laser sheets, Brother QL-800 labels. */
+
+/* ---- Print-only copy: off-screen for measurement, shown only while printing. ---- */
+.invoice-print-root {
+  position: fixed;
+  left: -10000px;
+  top: 0;
+  visibility: hidden;
+  pointer-events: none;
+  background: #fff;
+  color: #000;
+}
+.invoice-print-root[data-format="epson-80"] { width: 80mm; }
+.invoice-print-root[data-format="thermal-58"] { width: 58mm; }
+.invoice-print-root[data-format="a4"] { width: 186mm; }
+.invoice-print-root[data-format="letter"] { width: 7.5in; }
+/* While measuring, keep real roll width on-screen but invisible so height is accurate. */
+.invoice-print-root[data-measuring="1"] {
+  left: 0;
+  top: 0;
+  visibility: hidden;
+  z-index: -1;
+}
+
+/* ---- Shared invoice styles ---- */
+.inv { color: #000; background: #fff; font-family: Arial, Helvetica, sans-serif; line-height: 1.3; box-sizing: border-box; }
+.inv * { box-sizing: border-box; }
+.inv hr { border: 0; border-top: 1px dashed #000; margin: 6px 0; }
+.inv p { margin: 0; }
+.inv h1, .inv h2 { margin: 0; }
+.inv .inv-center { text-align: center; }
+.inv .inv-muted { color: #444; font-size: .9em; }
+.inv .inv-strong { font-weight: 800; }
+.inv .inv-row { display: flex; justify-content: space-between; gap: 8px; }
+.inv .inv-row > span:last-child { text-align: right; overflow-wrap: anywhere; }
+.inv .inv-footer { white-space: pre-line; overflow-wrap: anywhere; margin-top: 6px; }
+
+/* ---- Epson / thermal receipt ---- */
+.inv-epson-80, .inv-thermal-58 {
+  padding: 2mm 3mm;
+  font-size: 12px;
+  margin: 0;
+}
+.inv-epson-80 { width: 80mm; font-size: 11.5px; }
+.inv-thermal-58 { width: 58mm; padding: 2mm 2.5mm; font-size: 10px; line-height: 1.25; }
+.inv-epson-80 .inv-head, .inv-thermal-58 .inv-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 1px;
+}
+.inv-epson-80 .inv-biz, .inv-thermal-58 .inv-biz { font-size: 1.25em; }
+.inv-epson-80 .inv-item, .inv-thermal-58 .inv-item { margin-bottom: 5px; break-inside: avoid; }
+.inv-epson-80 .inv-item-name, .inv-thermal-58 .inv-item-name { font-weight: 700; overflow-wrap: anywhere; }
+.inv-epson-80 .inv-thanks, .inv-thermal-58 .inv-thanks { margin-top: 6px; font-weight: 700; }
+.inv-thermal-58 .inv-biz { font-size: 1.15em; }
+.inv-thermal-58 hr { margin: 4px 0; }
+.inv-thermal-58 .inv-row { gap: 4px; }
+
+/* ---- Brother laser (A4 / Letter) ---- */
+.inv-a4, .inv-letter { font-size: 12.5px; padding: 0; }
+.inv-a4 { width: 186mm; }
+.inv-letter { width: 7.5in; }
+.inv-page-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; padding-bottom: 14px; border-bottom: 2px solid #000; }
+.inv-page-head .inv-biz { font-size: 18px; }
+.inv-page-head .inv-meta { text-align: right; }
+.inv-page-head h1 { font-size: 24px; letter-spacing: .5px; text-transform: uppercase; margin-bottom: 6px; }
+.inv-page-head .inv-meta span { color: #444; }
+.inv-bill { display: flex; gap: 40px; margin: 16px 0; }
+.inv-bill h2, .inv-payments h2 { font-size: 11px; text-transform: uppercase; letter-spacing: .6px; color: #444; margin-bottom: 4px; }
+.inv-table { width: 100%; border-collapse: collapse; margin-top: 4px; }
+.inv-table th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: .4px; padding: 6px 8px; border-bottom: 2px solid #000; }
+.inv-table td { padding: 7px 8px; border-bottom: 1px solid #bbb; vertical-align: top; }
+.inv-table .num { text-align: right; white-space: nowrap; }
+.inv-table tr { break-inside: avoid; }
+.inv-summary { display: flex; justify-content: space-between; gap: 40px; margin-top: 16px; break-inside: avoid; }
+.inv-payments { flex: 1; max-width: 260px; }
+.inv-totals { width: 260px; }
+.inv-totals .inv-row { padding: 3px 0; }
+.inv-totals .inv-strong { border-top: 1px solid #000; margin-top: 3px; padding-top: 6px; font-size: 1.1em; }
+.inv-a4 .inv-footer, .inv-letter .inv-footer { margin-top: 24px; padding-top: 10px; border-top: 1px solid #bbb; font-size: 11px; }
+.inv-a4 .inv-thanks, .inv-letter .inv-thanks { margin-top: 18px; font-weight: 700; }
+
+/* ---- Dialog ---- */
+.invoice-print-dialog { gap: 14px; }
+.invoice-format-groups { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.invoice-format-group { margin: 0; padding: 0; border: 0; display: grid; gap: 8px; align-content: start; min-width: 0; }
+.invoice-format-group legend { padding: 0; margin-bottom: 6px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: #5a6270; }
+.invoice-format { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; border: 1px solid #d5dbe2; border-radius: 8px; cursor: pointer; background: #fff; }
+.invoice-format input { margin-top: 3px; accent-color: #ed0014; }
+.invoice-format span { display: grid; gap: 2px; }
+.invoice-format small { color: #5a6270; font-size: 12px; }
+.invoice-format.is-selected { border-color: #ed0014; box-shadow: 0 0 0 1px #ed0014 inset; background: #fff7f7; }
+.invoice-preview { max-height: min(52vh, 560px); overflow: auto; padding: 12px; border-radius: 8px; background: #eef0f3; display: flex; justify-content: center; align-items: flex-start; }
+.invoice-preview-paper { background: #fff; box-shadow: 0 1px 6px rgba(16, 17, 19, .2); flex: none; }
+.invoice-preview-epson-80 { width: 80mm; }
+.invoice-preview-thermal-58 { width: 58mm; }
+.invoice-preview-a4, .invoice-preview-letter { zoom: .75; padding: 12mm; }
+.invoice-dialog-actions { display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }
+.invoice-btn { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; height: 42px; min-height: 42px; padding: 0 18px; border-radius: 6px; font-size: 14px; font-weight: 700; line-height: 1; cursor: pointer; border: 2px solid #ed0014; transition: background .15s, color .15s; }
+.invoice-btn-primary { background: #ed0014; color: #fff; }
+.invoice-btn-primary:hover { background: #c80012; border-color: #c80012; }
+.invoice-btn-outline { background: #fff; color: #ed0014; }
+.invoice-btn-outline:hover { background: #fff1f2; }
+.invoice-btn:focus-visible { outline: 2px solid #101113; outline-offset: 2px; }
+@media (max-width: 760px) {
+  .invoice-preview-a4, .invoice-preview-letter { zoom: .5; }
+}
+@media (max-width: 520px) {
+  .invoice-format-groups { grid-template-columns: 1fr; }
+  .invoice-dialog-actions > * { flex: 1; min-height: 44px; }
+}
+
+/* ---- Printing: show only the invoice, keep roll width (do not stretch to 100%) ---- */
+@media print {
+  .invoice-print-root { display: none; }
+  body[data-invoice-print] {
+    background: #fff !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+  }
+  body[data-invoice-print] > *:not(.invoice-print-root) { display: none !important; }
+  body[data-invoice-print] > .invoice-print-root {
+    display: block !important;
+    position: static !important;
+    visibility: visible !important;
+    left: auto !important;
+    top: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #fff !important;
+  }
+  body[data-invoice-print="epson-80"] > .invoice-print-root,
+  body[data-invoice-print="epson-80"] .inv-epson-80 { width: 80mm !important; }
+  body[data-invoice-print="thermal-58"] > .invoice-print-root,
+  body[data-invoice-print="thermal-58"] .inv-thermal-58 { width: 58mm !important; }
+  body[data-invoice-print="a4"] > .invoice-print-root,
+  body[data-invoice-print="letter"] > .invoice-print-root { width: 100% !important; }
+  body[data-invoice-print="a4"] .inv-a4,
+  body[data-invoice-print="letter"] .inv-letter { width: 100% !important; }
+  body[data-invoice-print] .inv {
+    margin: 0 !important;
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+}

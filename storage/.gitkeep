@@ -1,0 +1,2 @@
+# Development uploads are stored here when STORAGE_ROOT is not set.
+# File contents of this directory are gitignored.

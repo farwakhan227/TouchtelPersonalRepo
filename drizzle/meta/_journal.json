@@ -1,0 +1,153 @@
+{
+  "version": "7",
+  "dialect": "mysql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "5",
+      "when": 1790588774984,
+      "tag": "0000_mysql_baseline",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "5",
+      "when": 1790675200000,
+      "tag": "0001_guest_grant_expiry",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "5",
+      "when": 1790675200001,
+      "tag": "0002_checkout_key",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "5",
+      "when": 1790866331163,
+      "tag": "0003_blog_posts",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "5",
+      "when": 1790943086843,
+      "tag": "0004_worried_the_enforcers",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "5",
+      "when": 1791000000000,
+      "tag": "0005_customer_password_otp",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "5",
+      "when": 1791100000000,
+      "tag": "0006_admin_password_otp",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "5",
+      "when": 1791226324198,
+      "tag": "0007_product_admin_fields",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "5",
+      "when": 1791388789508,
+      "tag": "0008_order_item_original_price",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "5",
+      "when": 1791483345820,
+      "tag": "0009_vouchers",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "5",
+      "when": 1791490000000,
+      "tag": "0010_announcement_settings",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "5",
+      "when": 1791994663275,
+      "tag": "0011_living_leopardon",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "5",
+      "when": 1792100000000,
+      "tag": "0012_walk_in_foundation",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "5",
+      "when": 1792200000000,
+      "tag": "0013_store_customers",
+      "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "5",
+      "when": 1792300000000,
+      "tag": "0014_payment_note",
+      "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "5",
+      "when": 1792400000000,
+      "tag": "0015_cash_vault_expenses",
+      "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "5",
+      "when": 1792500000000,
+      "tag": "0016_money_millicents",
+      "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "5",
+      "when": 1792600000000,
+      "tag": "0017_repair_multi_service",
+      "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "5",
+      "when": 1792700000000,
+      "tag": "0018_repair_payments",
+      "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "5",
+      "when": 1792800000000,
+      "tag": "0019_voucher_headline",
+      "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "5",
+      "when": 1792900000000,
+      "tag": "0020_invoice_footers",
+      "breakpoints": true
+    }
+  ]
+}

@@ -1,0 +1,2 @@
+Legacy Cloudflare D1 / SQLite Drizzle history. Do not apply these files to MySQL.
+The MySQL baseline lives in /drizzle and is created for the current 23-table schema.

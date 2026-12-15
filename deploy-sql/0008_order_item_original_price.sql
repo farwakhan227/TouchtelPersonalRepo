@@ -1,0 +1,1 @@
+ALTER TABLE `order_items` ADD `original_unit_price_cents` int;

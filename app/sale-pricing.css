@@ -1,0 +1,14 @@
+.product-card,.shop-card,.product-main-image{position:relative}
+.sale-ribbon{position:absolute;top:0;right:0;z-index:3;display:flex;align-items:center;gap:6px;padding:10px 14px 10px 20px;background:var(--red);color:#fff;font-size:13px;font-weight:800;line-height:1.4;clip-path:polygon(0 0,100% 0,100% 100%,12px 100%);box-shadow:0 3px 10px #0002;pointer-events:none}
+.sale-ribbon strong{font:inherit}
+.product-card .sale-saving,.shop-card .sale-saving,.product-summary .sale-saving{color:#bd0011;font-size:13px;font-weight:700;line-height:1.5;margin:8px 0}
+.shop-card:has(.sale-ribbon) .shop-card-badges{padding-right:120px}
+.price-breakdown{display:flex;flex-direction:column;gap:4px;font-size:12px;line-height:1.5;min-width:0;overflow-wrap:anywhere}
+.price-breakdown .sale-saving{color:#bd0011;font-weight:700}
+.price-breakdown strong{font-size:14px}
+@media(max-width:479px){.sale-ribbon{font-size:11px;padding:7px 10px 7px 16px}.shop-card:has(.sale-ribbon) .shop-card-badges{padding-right:100px}}
+
+.product-image:has(.sale-ribbon) .badges{top:44px}
+
+.discount-summary{padding:14px 0;border-bottom:1px solid var(--line);margin-bottom:16px}
+.discount-summary h3{font-size:14px;margin:0 0 8px}

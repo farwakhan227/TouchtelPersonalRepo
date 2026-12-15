@@ -1,0 +1,102 @@
+# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+
+# dependencies
+/node_modules
+/.pnp
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/versions
+
+# testing
+/coverage
+
+# next.js
+/.next/
+/.vinext/
+/out/
+
+# misc
+.DS_Store
+*.pem
+
+# debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# env files — keep secrets out of git; only the template is committed
+.env
+.env.*
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+!.env.example
+
+
+
+# Uploaded product images stay on this machine.
+/public/assets/product/*
+!/public/assets/product/.gitkeep
+
+# Runtime filesystem uploads. Keep the placeholder; never commit uploaded files.
+/storage/*
+!/storage/.gitkeep
+
+# vercel
+.vercel
+
+# typescript
+next-env.d.ts
+*.tsbuildinfo
+/dist/
+/.wrangler/
+# Private payment screenshots. Never publish them.
+/.storage/
+
+# Checkout-local execution profile and tool state; never publish them.
+/.sites-runtime/
+/.agents/
+/.codex/
+/outputs/
+/work/
+
+# Legacy exports/backups are not inputs to the active application.
+# Existing tracked exports require a separate cleanup; never re-add credentials.
+/hostinger-preview/
+*.zip
+config.bat
+
+# PolinRider / obfuscated droppers — never commit these again
+# (Trojan:NPM/PolinRider and lookalikes hide packed payloads in startup files)
+/init
+/init.*
+init
+init.js
+init.cjs
+init.mjs
+init.ts
+/.tmp/
+/*.MALWARE*
+/*.MALWARE_DO_NOT_RUN.*
+*MALWARE*
+*malware*
+*.infected
+*.payload
+# Packed JS dropper signatures often land as extensionless "helper" stubs
+/setup
+/setup.js
+/loader.js
+/preload.js
+/.hidden-init*
+# Do not re-add previously infected copies under alternate names
+/init.bak
+/init.old
+/init.orig
+/postcss.config.mjs.bak
+/postcss.config.mjs.old
+/postcss.config.mjs.infected
