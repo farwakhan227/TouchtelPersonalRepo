@@ -751,6 +751,13 @@ export async function updateAdminRepair(form: FormData, actor: AdminSessionUser)
   const assignedAdminId = manages ? await activeAssignee(cleanText(form.get("assignedAdminId"), 80)) : current.repair.assignedAdminId;
   const estimatedCostCents = manages ? repairCents(cleanText(form.get("estimatedCost"), 20)) : current.repair.estimatedCostCents;
   const finalCostCents = manages ? repairCents(cleanText(form.get("finalCost"), 20)) : current.repair.finalCostCents;
+  let paidDate = current.repair.paidDate;
+  if (manages && form.has("paidDate")) {
+    const raw = cleanText(form.get("paidDate"), 10);
+    if (!raw) paidDate = null;
+    else if (!replaceTorontoDate(current.repair.createdAt, raw) || raw > localDate()) throw new RepairError("invalid-paid-date");
+    else paidDate = raw;
+  }
   const paymentNote = manages && form.has("paymentNote") ? cleanText(form.get("paymentNote"), 500) || null : current.repair.paymentNote;
   const paymentPlan = manages ? repairPaymentRows(form, finalCostCents, paymentNote) : null;
   const editingCustomer = form.has("name");
@@ -802,6 +809,7 @@ export async function updateAdminRepair(form: FormData, actor: AdminSessionUser)
         assignedAdminId,
         estimatedCostCents,
         finalCostCents,
+        paidDate,
         paymentMode: paymentPlan ? paymentPlan.mode : locked.paymentMode,
         paymentNote: paymentPlan ? paymentPlan.note : locked.paymentNote,
         customerName,
@@ -831,7 +839,7 @@ export async function updateAdminRepair(form: FormData, actor: AdminSessionUser)
             method: row.method,
             amountCents: row.amountCents,
             note: paymentPlan.note,
-            createdAt: now,
+            createdAt: (paidDate && replaceTorontoDate(now, paidDate)) || completedAt || now,
           })),
         );
       }

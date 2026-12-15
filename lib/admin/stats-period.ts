@@ -41,7 +41,7 @@ function presetRange(period: string, today: string, now: Date) {
 /** Inclusive Toronto calendar dates, exclusive SQL upper bound; weeks start Monday in Toronto. */
 export function resolveStatsPeriod(params: StatsParams, now = new Date()) {
   const today = torontoDateOf(now.toISOString());
-  let period = ["daily", "weekly", "monthly", "custom"].includes(params.period ?? "") ? params.period! : "monthly";
+  let period = ["daily", "weekly", "monthly", "custom"].includes(params.period ?? "") ? params.period! : "daily";
   let from = today;
   let to = today;
   let error: string | null = null;

@@ -18,7 +18,7 @@ export type RepairChannels = {
 };
 
 const pendingRepairStatuses = new Set(["reviewing", "awaiting-device"]);
-const inProgressRepairStatuses = new Set(["diagnosing", "awaiting-approval", "repairing", "ready-for-pickup"]);
+const inProgressRepairStatuses = new Set(["diagnosing", "awaiting-approval", "repairing", "awaiting-parts", "ready-for-pickup"]);
 
 export function summarizeSalesChannels(rows: { source: string; count: number; revenue: number }[]): SalesChannels {
   const empty = { count: 0, revenue: 0 };

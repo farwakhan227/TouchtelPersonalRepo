@@ -503,6 +503,7 @@ export const repairBookings = mysqlTable(
     shippingAddress: text("shipping_address"),
     estimatedCostCents: int("estimated_cost_cents"),
     finalCostCents: int("final_cost_cents"),
+    paidDate: varchar("paid_date", { length: 10 }),
     paymentMode: varchar("payment_mode", { length: 20 }).$type<"cash" | "card" | "etransfer" | "split" | null>(),
     paymentNote: text("payment_note"),
     status: varchar("status", { length: 40 }).$type<RepairStatus>().notNull().default("submitted"),

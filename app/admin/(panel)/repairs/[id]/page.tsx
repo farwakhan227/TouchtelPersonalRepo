@@ -1,4 +1,4 @@
-import { formatTorontoCalendarDay, formatTorontoDateTime, torontoDateOf } from "@/lib/admin/calendar-date";
+import { formatTorontoCalendarDay, formatTorontoDateTime, torontoDateOf, torontoToday } from "@/lib/admin/calendar-date";
 import { canAssignRepairs, canEditOrderDetails, canUpdateRepair } from "@/lib/admin/permissions";
 import { AdminConfirmDelete } from "@/components/admin/admin-confirm-delete";
 import { RepairPaymentFields } from "@/components/admin/repair-payment-fields";
@@ -31,6 +31,7 @@ const messages: Record<string, string> = {
   "payment-requires-final": "Enter a final cost before recording payment.",
   invalid: "Check the device, brand, service, and issue, then try again.",
   "invalid-date": "Choose a valid order date.",
+  "invalid-paid-date": "Choose a valid paid date. It cannot be in the future.",
   unavailable: "The repair could not be saved. Refresh and try again.",
 };
 
@@ -101,6 +102,7 @@ export default async function AdminRepairDetailPage({
           <div><dt>Assigned</dt><dd>{technicianName ?? "Unassigned"}</dd></div>
           <div><dt>Estimated cost</dt><dd>{money(repair.estimatedCostCents)}</dd></div>
           <div><dt>Final cost</dt><dd>{money(repair.finalCostCents)}</dd></div>
+          <div><dt>Paid date</dt><dd>{repair.paidDate ? formatTorontoCalendarDay(repair.paidDate) : "Not set"}</dd></div>
           <div><dt>Payment</dt><dd>{paymentLabel}</dd></div>
           {payments.length ? (
             <div>
@@ -178,6 +180,10 @@ export default async function AdminRepairDetailPage({
                 <label>
                   Final cost (CAD)
                   <input name="finalCost" inputMode="decimal" defaultValue={centsToInput(repair.finalCostCents)} placeholder="129.99" />
+                </label>
+                <label>
+                  Paid date
+                  <input name="paidDate" type="date" max={torontoToday()} defaultValue={repair.paidDate ?? ""} />
                 </label>
                 <RepairPaymentFields
                   finalCostCents={repair.finalCostCents}

@@ -1,4 +1,4 @@
-import { and, count, desc, eq, gte, lt, ne, sql } from "drizzle-orm";
+import { and, count, desc, eq, gte, isNotNull, isNull, lt, lte, ne, or, sql } from "drizzle-orm";
 import { getDb } from "@/db";
 import { orderItems, orderPayments, orders, repairBookings, repairPayments } from "@/db/schema";
 import { statsInteger, statsTrendBucket, type StatsPeriod } from "@/lib/admin/stats-period";
@@ -47,14 +47,21 @@ function methodSummaryRows(amounts: Record<PaymentMethodKey, number>) {
   };
 }
 
+/** Repair revenue date: the Paid date when set (Toronto calendar day), otherwise the day it was marked Completed. */
+function repairRevenueInPeriod(period: StatsPeriod) {
+  return or(
+    and(isNotNull(repairBookings.paidDate), gte(repairBookings.paidDate, period.from), lte(repairBookings.paidDate, period.to)),
+    and(isNull(repairBookings.paidDate), gte(repairBookings.completedAt, period.start), lt(repairBookings.completedAt, period.end)),
+  );
+}
+
 export async function getSalesStats(period: StatsPeriod) {
   await requireAdminCapability("payments");
   if (period.error) throw new Error("Invalid statistics period");
   const paidAt = sql`COALESCE(${orders.paymentPaidAt}, ${orders.paymentVerifiedAt}, ${orders.createdAt})`;
   const validOrders = and(eq(orders.paymentStatus, "paid"), ne(orders.fulfillmentStatus, "cancelled"),
     eq(orders.paymentCurrency, "CAD"), gte(paidAt, period.start), lt(paidAt, period.end));
-  const validRepairs = and(eq(repairBookings.status, "completed"),
-    gte(repairBookings.completedAt, period.start), lt(repairBookings.completedAt, period.end));
+  const validRepairs = and(eq(repairBookings.status, "completed"), repairRevenueInPeriod(period));
   // lineTotal is the displayed price snapshot, including tax only for inclusive lines.
   const lineRevenue = sql`(${orderItems.lineTotalCents} - CASE WHEN ${orderItems.taxIncluded} THEN ${orderItems.taxCents} ELSE 0 END)`;
 
@@ -77,7 +84,7 @@ export async function getSalesStats(period: StatsPeriod) {
     // Fetch row timestamps and bucket in JS with America/Toronto (SQL LEFT(iso,10) is UTC-day and mis-labels evening sales).
     const salesTrendRows = await tx.select({ date: sql<string>`${paidAt}`, revenue: orders.subtotalCents })
       .from(orders).where(validOrders);
-    const repairTrendRows = await tx.select({ date: repairBookings.completedAt, revenue: repairBookings.finalCostCents })
+    const repairTrendRows = await tx.select({ date: repairBookings.completedAt, paidDate: repairBookings.paidDate, revenue: repairBookings.finalCostCents })
       .from(repairBookings).where(validRepairs);
     const salesSources = await tx.select({
       source: orders.source,
@@ -99,8 +106,10 @@ export async function getSalesStats(period: StatsPeriod) {
       trend.set(key, entry);
     }
     for (const row of repairTrendRows) {
-      if (!row.date) continue;
-      const key = statsTrendBucket(row.date, period.group);
+      // Paid date (midday UTC stays on the same Toronto day) wins over the completed timestamp.
+      const when = row.paidDate ? `${row.paidDate}T17:00:00.000Z` : row.date;
+      if (!when) continue;
+      const key = statsTrendBucket(when, period.group);
       if (!key) continue;
       const entry = trend.get(key) ?? { date: key, products: 0, repairs: 0 };
       entry.repairs += statsInteger(row.revenue);
@@ -141,8 +150,7 @@ export async function getDailySaleSummary(period: StatsPeriod) {
   const validRepairs = and(
     eq(repairBookings.status, "completed"),
     eq(repairBookings.source, "walk-in"),
-    gte(repairBookings.completedAt, period.start),
-    lt(repairBookings.completedAt, period.end),
+    repairRevenueInPeriod(period),
   );
 
   return getDb().transaction(async (tx) => {

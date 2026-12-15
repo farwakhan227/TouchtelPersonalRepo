@@ -148,3 +148,12 @@
     break-inside: avoid;
   }
 }
+
+/* ---- Stats print sections ---- */
+.inv-stats-section { margin-top: 18px; break-inside: avoid; }
+.inv-stats-section h2 { font-size: 15px; margin-bottom: 2px; }
+.inv-stats-section .inv-muted { margin-bottom: 6px; }
+.inv-table tr.inv-strong td { border-top: 2px solid #000; }
+.invoice-format-groups.invoice-format-groups-row { grid-template-columns: 1fr; }
+.invoice-format-groups-row .invoice-format-group { grid-template-columns: 1fr 1fr; }
+.invoice-format-groups-row .invoice-format-group legend { grid-column: 1 / -1; }

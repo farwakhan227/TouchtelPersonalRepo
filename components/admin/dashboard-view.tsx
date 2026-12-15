@@ -65,7 +65,7 @@ export function DashboardView({
       />
       <SourceCards
         title="Repairs"
-        note="Every repair record. Pending is Reviewing and Awaiting device. In progress is Diagnosing, Awaiting approval, Repairing, and Ready for pickup. Online plus walk-in equals the total. Submitted, pending, in progress, completed, and cancelled also add up to that total."
+        note="Every repair record. Pending is Reviewing and Awaiting device. In progress is Diagnosing, Awaiting approval, Repairing, Awaiting parts, and Ready for pickup. Online plus walk-in equals the total. Submitted, pending, in progress, completed, and cancelled also add up to that total."
         cards={[
           ["Online repairs", String(repairChannels.online)],
           ["Walk-in repairs", String(repairChannels.walkIn)],

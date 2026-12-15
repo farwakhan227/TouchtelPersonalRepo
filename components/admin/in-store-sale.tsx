@@ -4,7 +4,7 @@ import { CustomerChoice, type CustomerMode } from "@/components/admin/customer-c
 import { SaleCreatedDialog } from "@/components/admin/sale-created-dialog";
 import { formatTorontoDate, torontoToday } from "@/lib/admin/calendar-date";
 import { cardPaymentTaxInfo } from "@/lib/catalog/tax";
-import { formatMoneyAmount, isMoneyDraft, moneyToInput, parseMoney, taxOnSubtotal } from "@/lib/money";
+import { formatMoneyAmount, moneyToInput, parseMoney, taxOnSubtotal } from "@/lib/money";
 import { saleCompleteBlock, saleContactIssue } from "@/lib/orders/sale-form";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
@@ -63,8 +63,22 @@ function notifySaleError(message: string) {
   toast.error(message, { id: "in-store-sale", duration: 6000 });
 }
 
+/** This page works in whole cents: stored amounts are in thousandths, so 1 cent = 10 units. */
+const CENT = 10;
+
+/** Round to the nearest cent, halves go up (10.125 -> 10.13, 10.124 -> 10.12). */
+function roundToCent(units: number) {
+  return Math.floor((units + CENT / 2) / CENT) * CENT;
+}
+
+/** Typing guard: digits with at most 2 decimals. */
+function isCentsDraft(value: string) {
+  const text = value.trim();
+  return text === "" || /^\d*\.?\d{0,2}$/.test(text);
+}
+
 function money(cents: number) {
-  return formatMoneyAmount(cents);
+  return formatMoneyAmount(roundToCent(cents));
 }
 
 function when(value: string) {
@@ -80,7 +94,7 @@ function parseDollars(value: string) {
 }
 
 function dollars(cents: number) {
-  return moneyToInput(cents);
+  return moneyToInput(roundToCent(cents));
 }
 
 /** Select-all checkbox for the Tax column. Shows a dash when only some lines are taxed. */
@@ -104,7 +118,7 @@ function calcLineTax(unitPriceCents: number, quantity: number, taxRate: number, 
   if (!taxEnabled || taxRate < 1) return 0;
   const subtotal = unitPriceCents * quantity;
   if (!Number.isSafeInteger(subtotal)) return 0;
-  return taxOnSubtotal(subtotal, taxRate);
+  return roundToCent(taxOnSubtotal(subtotal, taxRate));
 }
 
 function withLineMoney(
@@ -386,7 +400,7 @@ export function InStoreSale() {
       if (!totalTouched) setTotalInput("");
       return;
     }
-    if (!totalTouched) setTotalInput(moneyToInput(quote.totalCents));
+    if (!totalTouched) setTotalInput(dollars(quote.totalCents));
   }, [quote, totalTouched]);
 
   const priorSelection = useMemo(() => {
@@ -498,7 +512,7 @@ export function InStoreSale() {
           ...product,
           quantity: 1,
           taxEnabled: true,
-          unitPriceCents: product.unitPriceCents,
+          unitPriceCents: roundToCent(product.unitPriceCents),
           taxCents: 0,
           priceInput: dollars(product.unitPriceCents),
           totalInput: dollars(product.unitPriceCents),
@@ -534,12 +548,12 @@ export function InStoreSale() {
       if (row.id !== id) return row;
       if (cents == null) return withLineMoney(row, {}, taxRate);
       if (!row.taxEnabled || taxRate < 1) {
-        const unitPriceCents = Math.trunc(cents / row.quantity);
+        const unitPriceCents = roundToCent(cents / row.quantity);
         return withLineMoney(row, { unitPriceCents }, taxRate);
       }
-      // Inclusive total → pre-tax subtotal, then unit price (exact millicent truncate).
+      // Inclusive total → pre-tax subtotal, then unit price rounded to the nearest cent.
       const subtotal = Number((BigInt(cents) * BigInt(10000)) / BigInt(10000 + taxRate));
-      const unitPriceCents = Math.trunc(subtotal / row.quantity);
+      const unitPriceCents = roundToCent(subtotal / row.quantity);
       return withLineMoney(row, { unitPriceCents }, taxRate);
     }));
   }
@@ -584,7 +598,7 @@ export function InStoreSale() {
         <p>Search the catalog, including unpublished products. Archived products stay hidden.</p>
       </section>
       <div className="in-store-layout">
-        <section className="admin-panel-card">
+        <section className={`admin-panel-card in-store-products${results.length ? " in-store-products-searching" : ""}`}>
           <h2>Products</h2>
           <label>
             Search
@@ -671,7 +685,7 @@ export function InStoreSale() {
                             placeholder="0"
                             onChange={(event) => {
                               const value = event.target.value;
-                              if (!isMoneyDraft(value)) return;
+                              if (!isCentsDraft(value)) return;
                               const cents = parseMoney(value, { emptyAsZero: false });
                               setCart((current) => current.map((row) => {
                                 if (row.id !== item.id) return row;
@@ -704,7 +718,7 @@ export function InStoreSale() {
                             placeholder="0"
                             onChange={(event) => {
                               const value = event.target.value;
-                              if (!isMoneyDraft(value)) return;
+                              if (!isCentsDraft(value)) return;
                               setCart((current) => current.map((row) => row.id === item.id ? { ...row, totalInput: value } : row));
                             }}
                             onBlur={(event) => commitTotal(item.id, event.target.value)}
@@ -728,15 +742,16 @@ export function InStoreSale() {
               inputMode="decimal"
               value={totalInput}
               onChange={(event) => {
+                if (!isCentsDraft(event.target.value)) return;
                 setTotalTouched(true);
                 setTotalInput(event.target.value);
               }}
-              placeholder={quote ? moneyToInput(quote.totalCents) : "0"}
+              placeholder={quote ? dollars(quote.totalCents) : "0"}
               disabled={!quote}
               aria-label="Sale total"
             />
           </label>
-          {quote && saleTotalCents != null && saleTotalCents !== quote.totalCents ? (
+          {quote && saleTotalCents != null && saleTotalCents !== roundToCent(quote.totalCents) ? (
             <p className="admin-help">Calculated total was {money(quote.totalCents)}. Payments use the edited total.</p>
           ) : null}
           </div>
@@ -811,7 +826,7 @@ export function InStoreSale() {
               ) : null}
               {includePrior ? openSales.map((sale) => (
                 <label key={sale.id}>Payment toward {sale.orderNumber}
-                  <input inputMode="decimal" value={priorAmounts[sale.id] ?? ""} onChange={(event) => setPriorAmounts((current) => ({ ...current, [sale.id]: event.target.value }))} placeholder="0.00" />
+                  <input inputMode="decimal" value={priorAmounts[sale.id] ?? ""} onChange={(event) => { if (isCentsDraft(event.target.value)) setPriorAmounts((current) => ({ ...current, [sale.id]: event.target.value })); }} placeholder="0.00" />
                 </label>
               )) : null}
             </section>
@@ -828,7 +843,7 @@ export function InStoreSale() {
             </div>
             {discountType === "none" ? null : (
               <label>{discountType === "fixed" ? "Discount amount" : "Discount percent"}
-                <input inputMode="decimal" value={discountValue} onChange={(event) => setDiscountValue(event.target.value)} placeholder={discountType === "fixed" ? "0.00" : "10"} />
+                <input inputMode="decimal" value={discountValue} onChange={(event) => { if (discountType !== "fixed" || isCentsDraft(event.target.value)) setDiscountValue(event.target.value); }} placeholder={discountType === "fixed" ? "0.00" : "10"} />
               </label>
             )}
           </fieldset>
@@ -844,7 +859,7 @@ export function InStoreSale() {
             </div>
             {linkedCustomer ? (
               <label>Paying now
-                <input inputMode="decimal" value={payingNow} onChange={(event) => setPayingNow(event.target.value)} placeholder="Leave blank to pay the total" />
+                <input inputMode="decimal" value={payingNow} onChange={(event) => { if (isCentsDraft(event.target.value)) setPayingNow(event.target.value); }} placeholder="Leave blank to pay the total" />
               </label>
             ) : null}
             {paymentPlan.ok && saleTotalCents != null && linkedCustomer ? (
@@ -853,9 +868,9 @@ export function InStoreSale() {
             {mode === "split" ? (
               <>
                 <div className="admin-form-grid">
-                  <label>Cash <input inputMode="decimal" value={split.cash} onChange={(event) => setSplit((current) => ({ ...current, cash: event.target.value }))} placeholder="0.00" /></label>
-                  <label>Card machine <input inputMode="decimal" value={split.card} onChange={(event) => setSplit((current) => ({ ...current, card: event.target.value }))} placeholder="0.00" /></label>
-                  <label>E-Transfer <input inputMode="decimal" value={split.etransfer} onChange={(event) => setSplit((current) => ({ ...current, etransfer: event.target.value }))} placeholder="0.00" /></label>
+                  <label>Cash <input inputMode="decimal" value={split.cash} onChange={(event) => { if (isCentsDraft(event.target.value)) setSplit((current) => ({ ...current, cash: event.target.value })); }} placeholder="0.00" /></label>
+                  <label>Card machine <input inputMode="decimal" value={split.card} onChange={(event) => { if (isCentsDraft(event.target.value)) setSplit((current) => ({ ...current, card: event.target.value })); }} placeholder="0.00" /></label>
+                  <label>E-Transfer <input inputMode="decimal" value={split.etransfer} onChange={(event) => { if (isCentsDraft(event.target.value)) setSplit((current) => ({ ...current, etransfer: event.target.value })); }} placeholder="0.00" /></label>
                 </div>
                 <p>Total entered: {enteredCents == null ? "—" : money(enteredCents)}</p>
                 <p>{splitGap == null ? "Remaining: —" : splitGap > 0 ? `Remaining: ${money(splitGap)}` : splitGap < 0 ? `Overpaid: ${money(-splitGap)}` : "Remaining: $0.00"}</p>
@@ -867,7 +882,7 @@ export function InStoreSale() {
             {cashDue > 0 ? (
               <div className="in-store-tender">
                 <label>Amount received
-                  <input inputMode="decimal" value={received} onChange={(event) => setReceived(event.target.value)} placeholder="0.00" />
+                  <input inputMode="decimal" value={received} onChange={(event) => { if (isCentsDraft(event.target.value)) setReceived(event.target.value); }} placeholder="0.00" />
                 </label>
                 <p>Change to return: {changeCents == null ? "—" : money(changeCents)}</p>
               </div>

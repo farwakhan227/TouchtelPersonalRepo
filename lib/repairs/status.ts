@@ -5,6 +5,7 @@ export const repairStatuses = [
   "diagnosing",
   "awaiting-approval",
   "repairing",
+  "awaiting-parts",
   "ready-for-pickup",
   "completed",
   "cancelled",
@@ -19,6 +20,7 @@ export const repairStatusLabels: Record<RepairStatus, string> = {
   diagnosing: "Diagnosing",
   "awaiting-approval": "Awaiting approval",
   repairing: "Repairing",
+  "awaiting-parts": "Awaiting parts",
   "ready-for-pickup": "Ready for pickup",
   completed: "Completed",
   cancelled: "Cancelled",
@@ -31,6 +33,7 @@ export const customerRepairStatusLabels: Record<RepairStatus, string> = {
   diagnosing: "Diagnosing",
   "awaiting-approval": "Awaiting your approval",
   repairing: "Repair in progress",
+  "awaiting-parts": "Waiting for parts",
   "ready-for-pickup": "Ready for pickup",
   completed: "Completed",
   cancelled: "Cancelled",
@@ -47,7 +50,7 @@ export const customerRepairSteps = [
 
 export const repairRequestStatuses: RepairStatus[] = ["submitted", "reviewing"];
 
-export const activeRepairStatuses: RepairStatus[] = ["diagnosing", "awaiting-approval", "repairing", "ready-for-pickup"];
+export const activeRepairStatuses: RepairStatus[] = ["diagnosing", "awaiting-approval", "repairing", "awaiting-parts", "ready-for-pickup"];
 
 export function isRepairStatus(value: string): value is RepairStatus {
   return (repairStatuses as readonly string[]).includes(value);
@@ -59,7 +62,8 @@ const nextRepairStatus: Record<RepairStatus, readonly RepairStatus[]> = {
   "awaiting-device": ["diagnosing", "cancelled"],
   diagnosing: ["awaiting-approval", "repairing", "cancelled"],
   "awaiting-approval": ["repairing", "cancelled"],
-  repairing: ["ready-for-pickup", "cancelled"],
+  repairing: ["awaiting-parts", "ready-for-pickup", "cancelled"],
+  "awaiting-parts": ["repairing", "ready-for-pickup", "cancelled"],
   "ready-for-pickup": ["completed", "cancelled"],
   completed: [],
   cancelled: [],
@@ -77,6 +81,7 @@ export function customerRepairStepIndex(status: RepairStatus) {
   if (status === "cancelled") return -1;
   if (status === "awaiting-device") return customerRepairSteps.indexOf("reviewing");
   if (status === "awaiting-approval") return customerRepairSteps.indexOf("diagnosing");
+  if (status === "awaiting-parts") return customerRepairSteps.indexOf("repairing");
   return customerRepairSteps.indexOf(status as (typeof customerRepairSteps)[number]);
 }
 

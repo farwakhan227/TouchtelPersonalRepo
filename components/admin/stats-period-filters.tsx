@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { resolveStatsPeriod } from "@/lib/admin/stats-period";
 
 type PeriodKey = "daily" | "weekly" | "monthly" | "custom";
@@ -8,17 +8,19 @@ type PeriodKey = "daily" | "weekly" | "monthly" | "custom";
 const PERIODS: PeriodKey[] = ["daily", "weekly", "monthly", "custom"];
 
 function asPeriod(value: string): PeriodKey {
-  return PERIODS.includes(value as PeriodKey) ? (value as PeriodKey) : "monthly";
+  return PERIODS.includes(value as PeriodKey) ? (value as PeriodKey) : "daily";
 }
 
 export function StatsPeriodFilters({
   period,
   from,
   to,
+  children,
 }: {
   period: string;
   from: string;
   to: string;
+  children?: ReactNode;
 }) {
   const [selectedPeriod, setSelectedPeriod] = useState<PeriodKey>(asPeriod(period));
   const [fromValue, setFromValue] = useState(from);
@@ -74,6 +76,7 @@ export function StatsPeriodFilters({
         />
       </label>
       <button className="admin-primary" type="submit">Apply filters</button>
+      {children}
     </form>
   );
 }

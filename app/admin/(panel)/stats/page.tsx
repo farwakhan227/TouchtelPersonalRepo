@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { PrintStatsButton, type StatsPrintData } from "@/components/admin/print-stats";
+import { contact } from "@/lib/contact";
 import { StatsPeriodFilters } from "@/components/admin/stats-period-filters";
 import { resolveStatsPeriod, statsInteger, type StatsParams } from "@/lib/admin/stats-period";
 import { getDailySaleSummary, getPaymentMethodSummary, getSalesStats } from "@/lib/server/admin/stats";
@@ -21,6 +23,23 @@ export default async function StatsPage({ searchParams }: { searchParams: Promis
     period.error ? Promise.resolve(null) : getDailySaleSummary(period),
     period.error ? Promise.resolve(null) : getPaymentMethodSummary(period),
   ]);
+  const printData: StatsPrintData = {
+    businessName: contact.businessName,
+    from: period.from,
+    to: period.to,
+    daily: daily ? {
+      title: "Daily sale summary",
+      note: "Paid sales use total charged; walk-in repairs use completed final cost.",
+      rows: daily.channels.map((row) => ({ label: row.label, amount: formatCents(row.amountCents), share: shareLabel(row.sharePercent) })),
+      total: { label: "Total", amount: formatCents(daily.totalCents) },
+    } : null,
+    payments: payments ? {
+      title: "Payment method statistics",
+      note: "Walk-in and repair tenders use payment rows; online paid orders use checkout method (COD counts as cash).",
+      rows: payments.methods.map((row) => ({ label: row.label, amount: formatCents(row.amountCents), share: shareLabel(row.sharePercent) })),
+      total: { label: "Total", amount: formatCents(payments.totalCents) },
+    } : null,
+  };
   const maximum = stats?.trend.reduce((max, row) => Math.max(max, row.products, row.repairs), 1) ?? 1;
   return <div className="admin-catalog admin-stats">
     <section className="admin-panel-card">
@@ -31,7 +50,9 @@ export default async function StatsPage({ searchParams }: { searchParams: Promis
         period={period.period}
         from={period.error ? (params.from || period.from) : period.from}
         to={period.error ? (params.to || period.to) : period.to}
-      />
+      >
+        <PrintStatsButton data={printData} />
+      </StatsPeriodFilters>
       <p>Changing the period updates From / To. Editing the dates switches to Custom dates.</p>
     </section>
     {period.error ? <p className="admin-notice admin-notice-error" role="alert">{period.error}</p> : null}
@@ -156,7 +177,7 @@ export default async function StatsPage({ searchParams }: { searchParams: Promis
       </section>
       <section className="admin-panel-card">
         <h2>Online and walk-in repairs</h2>
-        <p>Repairs created in this period, counted by their current status. Pending is Reviewing and Awaiting device. In progress is Diagnosing, Awaiting approval, Repairing, and Ready for pickup. Submitted, pending, in progress, completed, and cancelled add up to total repairs. Completed repair revenue above still uses the completion date.</p>
+        <p>Repairs created in this period, counted by their current status. Pending is Reviewing and Awaiting device. In progress is Diagnosing, Awaiting approval, Repairing, Awaiting parts, and Ready for pickup. Submitted, pending, in progress, completed, and cancelled add up to total repairs. Completed repair revenue above still uses the completion date.</p>
         <div className="admin-stat-grid">
           {[
             ["Online repairs", String(stats.repairChannels.online)],

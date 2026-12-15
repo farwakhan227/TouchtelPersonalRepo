@@ -18,7 +18,7 @@ test('stats uses Toronto calendar dates, Monday weeks and inclusive custom end d
     { from: '2026-10-05', to: '2026-10-04' },
     { from: '', to: '2026-10-04' },
   ]) assert.ok(resolveStatsPeriod({ period: 'custom', ...params }, now).error);
-  assert.equal(resolveStatsPeriod({ period: 'bad' }, now).group, 'monthly');
+  assert.equal(resolveStatsPeriod({ period: 'bad' }, now).group, 'daily');
   assert.equal(resolveStatsPeriod({ period: 'weekly' }, now).group, 'weekly');
   assert.equal(resolveStatsPeriod({ period: 'custom', from: '2026-10-01', to: '2026-10-04' }, now).group, 'daily');
   // Manual From/To that diverge from a preset become custom and keep those dates.
