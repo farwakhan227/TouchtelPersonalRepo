@@ -497,7 +497,6 @@ export default async function AdminOrderDetailPage({
           </ul>
         )}
       </section>
-      {footers?.salesInvoiceFooter ? <p className="sale-receipt-footer">{footers.salesInvoiceFooter}</p> : null}
     </div>
   );
 }

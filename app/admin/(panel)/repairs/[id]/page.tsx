@@ -223,17 +223,20 @@ export default async function AdminRepairDetailPage({
       <section className="admin-panel-card">
         <h2>Status history</h2>
         <ol className="repair-history">
-          {history.map((entry) => (
-            <li key={entry.id}>
-              <strong>{repairStatusLabels[entry.status as RepairStatus] ?? entry.status}</strong>
-              <span>{formatWhen(entry.createdAt)}{entry.adminName ? ` · ${entry.adminName}` : ""}</span>
-              {entry.customerVisibleNote ? <p>Customer: {entry.customerVisibleNote}</p> : null}
-              {entry.internalNote ? <p>Internal: {entry.internalNote}</p> : null}
-            </li>
-          ))}
+          {history.map((entry) => {
+            // Payment entries are written by the system when a payment or Paid date changes.
+            const isPayment = !entry.customerVisibleNote && /^(Payment recorded|Payment removed|Paid date )/.test(entry.internalNote ?? "");
+            return (
+              <li key={entry.id}>
+                <strong>{isPayment ? "Payment" : repairStatusLabels[entry.status as RepairStatus] ?? entry.status}</strong>
+                <span>{formatWhen(entry.createdAt)}{entry.adminName ? ` · ${entry.adminName}` : ""}</span>
+                {entry.customerVisibleNote ? <p>Customer: {entry.customerVisibleNote}</p> : null}
+                {entry.internalNote ? <p>{isPayment ? entry.internalNote.replace(/^Payment recorded: /, "") : `Internal: ${entry.internalNote}`}</p> : null}
+              </li>
+            );
+          })}
         </ol>
       </section>
-      {footers.repairInvoiceFooter ? <p className="sale-receipt-footer">{footers.repairInvoiceFooter}</p> : null}
     </div>
   );
 }

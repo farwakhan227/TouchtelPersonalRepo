@@ -6,7 +6,7 @@ import { formatTorontoDate, torontoToday } from "@/lib/admin/calendar-date";
 import { cardPaymentTaxInfo } from "@/lib/catalog/tax";
 import { formatMoneyAmount, moneyToInput, parseMoney, taxOnSubtotal } from "@/lib/money";
 import { saleCompleteBlock, saleContactIssue } from "@/lib/orders/sale-form";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { toast } from "sonner";
 
 type ProductResult = {
@@ -191,6 +191,16 @@ export function InStoreSale() {
   const saleKey = useRef(crypto.randomUUID());
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<ProductResult[]>([]);
+  const [saleCard, setSaleCard] = useState<HTMLElement | null>(null);
+  const [saleHeight, setSaleHeight] = useState(0);
+  useEffect(() => {
+    const card = saleCard;
+    if (!card || typeof ResizeObserver === "undefined") return;
+    setSaleHeight(Math.round(card.getBoundingClientRect().height));
+    const observer = new ResizeObserver(() => setSaleHeight(Math.round(card.getBoundingClientRect().height)));
+    observer.observe(card);
+    return () => observer.disconnect();
+  }, [saleCard]);
   const [searching, setSearching] = useState(false);
   const [cart, setCart] = useState<CartItem[]>([]);
   const [customerName, setCustomerName] = useState("");
@@ -598,7 +608,10 @@ export function InStoreSale() {
         <p>Search the catalog, including unpublished products. Archived products stay hidden.</p>
       </section>
       <div className="in-store-layout">
-        <section className={`admin-panel-card in-store-products${results.length ? " in-store-products-searching" : ""}`}>
+        <section
+          className={`admin-panel-card in-store-products${results.length ? " in-store-products-searching" : ""}`}
+          style={results.length && saleHeight ? ({ "--sale-h": `${saleHeight}px` } as CSSProperties) : undefined}
+        >
           <h2>Products</h2>
           <label>
             Search
@@ -630,7 +643,7 @@ export function InStoreSale() {
             </ul>
           ) : query.trim() && !searching ? <p>No products found.</p> : <p>Search includes unpublished products.</p>}
         </section>
-        <section className="admin-panel-card">
+        <section className="admin-panel-card" ref={setSaleCard}>
           <h2>Sale</h2>
           <label className="in-store-section">Sale date
             <input

@@ -26,7 +26,7 @@ import {
 } from "@/lib/repairs/status";
 import { getCurrentAdmin, type AdminSessionUser } from "@/lib/server/admin-auth";
 import { hasUnsafeUploadName } from "@/lib/catalog/image-rules";
-import { cleanText, likeColumn, likePattern, optionalCents } from "@/lib/server/catalog/text";
+import { cleanText, formatCents, likeColumn, likePattern, optionalCents } from "@/lib/server/catalog/text";
 import { getCurrentCustomer } from "@/lib/server/customer-auth";
 import { grantRepairAccess, hasRepairAccessGrant } from "@/lib/server/repairs/access";
 import { STORE_PICKUP_RETURN } from "@/lib/repairs/return-option";
@@ -829,7 +829,30 @@ export async function updateAdminRepair(form: FormData, actor: AdminSessionUser)
       })
       .where(and(eq(repairBookings.id, locked.id), eq(repairBookings.status, locked.status)));
     if (affectedRows(updated) !== 1) throw new RepairError("invalid-status");
+    let paymentEvent: string | null = null;
     if (paymentPlan) {
+      const methodLabel = { cash: "Cash", card: "Card", etransfer: "E-transfer" } as const;
+      const describe = (rows: { method: string; amountCents: number }[]) =>
+        rows.map((row) => `${methodLabel[row.method as keyof typeof methodLabel] ?? row.method} ${formatCents(row.amountCents)}`).join(" + ");
+      const before = await tx
+        .select({ method: repairPayments.method, amountCents: repairPayments.amountCents })
+        .from(repairPayments)
+        .where(eq(repairPayments.repairId, locked.id))
+        .orderBy(asc(repairPayments.method));
+      const after = [...paymentPlan.rows].sort((a, b) => a.method.localeCompare(b.method));
+      const beforeText = describe(before);
+      const afterText = describe(after);
+      const paidDateChanged = (locked.paidDate ?? null) !== (paidDate ?? null);
+      if (afterText !== beforeText || paidDateChanged) {
+        if (afterText) {
+          paymentEvent = `Payment recorded: ${afterText}${paidDate ? ` (paid ${paidDate})` : ""}`;
+          if (beforeText && beforeText !== afterText) paymentEvent += `. Previously: ${beforeText}`;
+        } else if (beforeText) {
+          paymentEvent = `Payment removed. Previously: ${beforeText}`;
+        } else if (paidDateChanged) {
+          paymentEvent = paidDate ? `Paid date set to ${paidDate}` : "Paid date cleared";
+        }
+      }
       await tx.delete(repairPayments).where(eq(repairPayments.repairId, locked.id));
       if (paymentPlan.rows.length) {
         await tx.insert(repairPayments).values(
@@ -843,6 +866,17 @@ export async function updateAdminRepair(form: FormData, actor: AdminSessionUser)
           })),
         );
       }
+    }
+    if (paymentEvent) {
+      await tx.insert(repairStatusHistory).values({
+        id: crypto.randomUUID(),
+        repairId: locked.id,
+        adminId: actor.id,
+        status,
+        customerVisibleNote: null,
+        internalNote: paymentEvent,
+        createdAt: now,
+      });
     }
     addedCustomerNote = Boolean(customerVisibleNote);
     const noteChanged = Boolean(internalNote && internalNote !== locked.internalNote);

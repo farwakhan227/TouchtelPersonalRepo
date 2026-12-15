@@ -1901,19 +1901,18 @@
 /* Same 12px lift as the Resend / Revoke forms so the buttons sit on one line. */
 .admin-form-actions .admin-copy-invite { margin-bottom: 12px; }
 
-/* In-store sale: while results are shown, the product box is as tall as the Sale card and the list scrolls inside it. */
+/* In-store sale: while results are shown, the product box fits its content, never grows taller than the Sale card (--sale-h, set from the page), and the list scrolls inside it. */
 @media (min-width: 1101px) {
   .in-store-sale .in-store-layout > .in-store-products-searching {
-    align-self: stretch;
+    align-self: start;
     display: flex;
     flex-direction: column;
-    height: 0;
-    min-height: max(100%, 360px);
+    max-height: var(--sale-h, none);
     overflow: hidden;
   }
   .in-store-sale .in-store-products-searching > :not(.in-store-results) { flex: 0 0 auto; }
   .in-store-sale .in-store-products-searching .in-store-results {
-    flex: 1 1 auto;
+    flex: 0 1 auto;
     min-height: 0;
     max-height: none;
     overflow-y: auto;
