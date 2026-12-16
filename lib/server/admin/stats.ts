@@ -47,6 +47,9 @@ function methodSummaryRows(amounts: Record<PaymentMethodKey, number>) {
   };
 }
 
+/** Repair revenue excludes tax when a tax breakdown was saved; older repairs use their final cost. */
+const repairRevenueCents = sql`COALESCE(${repairBookings.subtotalCents}, ${repairBookings.finalCostCents})`;
+
 /** Repair revenue date: the Paid date when set (Toronto calendar day), otherwise the day it was marked Completed. */
 function repairRevenueInPeriod(period: StatsPeriod) {
   return or(
@@ -76,15 +79,16 @@ export async function getSalesStats(period: StatsPeriod) {
       name: sql<string>`MAX(${orderItems.productName})`, units: sql`SUM(${orderItems.quantity})`, revenue: sql`SUM(${lineRevenue})` })
       .from(orderItems).innerJoin(orders, eq(orderItems.orderId, orders.id)).where(validOrders)
       .groupBy(sql`COALESCE(${orderItems.productId}, ${orderItems.sku})`).orderBy(desc(sql`SUM(${orderItems.quantity})`), desc(sql`SUM(${lineRevenue})`)).limit(10);
-    const [repairs] = await tx.select({ count: count(), revenue: sql`COALESCE(SUM(${repairBookings.finalCostCents}), 0)`,
+    const [repairs] = await tx.select({ count: count(), revenue: sql`COALESCE(SUM(${repairRevenueCents}), 0)`,
+      tax: sql`COALESCE(SUM(${repairBookings.taxCents}), 0)`,
       unpriced: sql`COALESCE(SUM(CASE WHEN ${repairBookings.finalCostCents} IS NULL THEN 1 ELSE 0 END), 0)` })
       .from(repairBookings).where(validRepairs);
-    const topServices = await tx.select({ name: repairBookings.serviceType, count: count(), revenue: sql`COALESCE(SUM(${repairBookings.finalCostCents}), 0)` })
+    const topServices = await tx.select({ name: repairBookings.serviceType, count: count(), revenue: sql`COALESCE(SUM(${repairRevenueCents}), 0)` })
       .from(repairBookings).where(validRepairs).groupBy(repairBookings.serviceType).orderBy(desc(count()), repairBookings.serviceType).limit(10);
     // Fetch row timestamps and bucket in JS with America/Toronto (SQL LEFT(iso,10) is UTC-day and mis-labels evening sales).
     const salesTrendRows = await tx.select({ date: sql<string>`${paidAt}`, revenue: orders.subtotalCents })
       .from(orders).where(validOrders);
-    const repairTrendRows = await tx.select({ date: repairBookings.completedAt, paidDate: repairBookings.paidDate, revenue: repairBookings.finalCostCents })
+    const repairTrendRows = await tx.select({ date: repairBookings.completedAt, paidDate: repairBookings.paidDate, revenue: repairRevenueCents })
       .from(repairBookings).where(validRepairs);
     const salesSources = await tx.select({
       source: orders.source,
@@ -118,7 +122,7 @@ export async function getSalesStats(period: StatsPeriod) {
     return {
       sales: { orders: statsInteger(sales.orders), units: statsInteger(units.units), revenue: statsInteger(sales.revenue),
         paid: statsInteger(sales.paid), tax: statsInteger(sales.tax), delivery: statsInteger(sales.delivery) },
-      repairs: { count: statsInteger(repairs.count), revenue: statsInteger(repairs.revenue), unpriced: statsInteger(repairs.unpriced) },
+      repairs: { count: statsInteger(repairs.count), revenue: statsInteger(repairs.revenue), tax: statsInteger(repairs.tax), unpriced: statsInteger(repairs.unpriced) },
       topProducts: topProducts.map(row => ({ ...row, units: statsInteger(row.units), revenue: statsInteger(row.revenue) })),
       topServices: topServices.map(row => ({ ...row, count: statsInteger(row.count), revenue: statsInteger(row.revenue) })),
       trend: [...trend.values()].sort((a, b) => a.date.localeCompare(b.date)),

@@ -20,11 +20,13 @@ export function RepairPaymentFields({
   paymentMode,
   paymentNote,
   payments,
+  onModeChange,
 }: {
   finalCostCents: number | null;
   paymentMode: PaymentMode | null;
   paymentNote: string | null;
   payments: { method: PaymentMethod; amountCents: number }[];
+  onModeChange?: (mode: PaymentMode) => void;
 }) {
   const initialSplit = useMemo(() => {
     const byMethod = Object.fromEntries(payments.map((row) => [row.method, centsToInput(row.amountCents)])) as Record<PaymentMethod, string>;
@@ -62,7 +64,7 @@ export function RepairPaymentFields({
                 name="paymentMode"
                 value={value}
                 checked={mode === value}
-                onChange={() => setMode(value)}
+                onChange={() => { setMode(value); onModeChange?.(value); }}
               />
               {value === "cash" ? "Cash" : value === "card" ? "Card machine" : value === "etransfer" ? "E-Transfer" : "Split payment"}
             </label>

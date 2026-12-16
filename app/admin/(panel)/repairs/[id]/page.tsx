@@ -11,7 +11,9 @@ import { centsToInput, formatCents } from "@/lib/server/catalog/text";
 import { getCurrentAdmin } from "@/lib/server/admin-auth";
 import { redirectToPublicPage } from "@/lib/server/admin/redirect";
 import { getAdminRepair, listAssignableRepairStaff } from "@/lib/server/repairs/bookings";
-import { invoiceFooters } from "@/lib/server/catalog/settings";
+import { defaultTaxRate, invoiceFooters } from "@/lib/server/catalog/settings";
+import { TwoDecimalInput } from "@/components/admin/two-decimal-input";
+import { RepairCostFields } from "@/components/admin/repair-cost-fields";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -72,6 +74,9 @@ export default async function AdminRepairDetailPage({
   const canEditDate = canEditOrderDetails(admin.role);
   const staff = canAssign ? await listAssignableRepairStaff() : [];
   const footers = await invoiceFooters();
+  const taxRateBps = await defaultTaxRate();
+  // Repairs saved before the tax options existed keep their plain Final cost field.
+  const useTaxCalculator = repair.taxMode != null || repair.finalCostCents == null;
   const error = query.error ? messages[query.error] : undefined;
   const invoice = buildRepairInvoice({ repair, payments, footer: footers.repairInvoiceFooter });
 
@@ -175,22 +180,37 @@ export default async function AdminRepairDetailPage({
               <>
                 <label>
                   Estimated cost (CAD)
-                  <input name="estimatedCost" inputMode="decimal" defaultValue={centsToInput(repair.estimatedCostCents)} placeholder="129.99" />
+                  <TwoDecimalInput name="estimatedCost" defaultMills={repair.estimatedCostCents} placeholder="129.99" />
                 </label>
-                <label>
-                  Final cost (CAD)
-                  <input name="finalCost" inputMode="decimal" defaultValue={centsToInput(repair.finalCostCents)} placeholder="129.99" />
-                </label>
-                <label>
-                  Payment date
-                  <input name="paidDate" type="date" max={torontoToday()} defaultValue={repair.paidDate ?? ""} />
-                </label>
-                <RepairPaymentFields
-                  finalCostCents={repair.finalCostCents}
-                  paymentMode={repair.paymentMode}
-                  paymentNote={repair.paymentNote}
-                  payments={payments.map((row) => ({ method: row.method, amountCents: row.amountCents }))}
-                />
+                {useTaxCalculator ? (
+                  <RepairCostFields
+                    repairCostCents={repair.repairCostCents}
+                    taxMode={repair.taxMode}
+                    rateBps={repair.taxRateBps ?? taxRateBps}
+                    paidDate={repair.paidDate}
+                    maxPaidDate={torontoToday()}
+                    paymentMode={repair.paymentMode}
+                    paymentNote={repair.paymentNote}
+                    payments={payments.map((row) => ({ method: row.method, amountCents: row.amountCents }))}
+                  />
+                ) : (
+                  <>
+                    <label>
+                      Final cost (CAD)
+                      <input name="finalCost" inputMode="decimal" defaultValue={centsToInput(repair.finalCostCents)} placeholder="129.99" />
+                    </label>
+                    <label>
+                      Payment date
+                      <input name="paidDate" type="date" max={torontoToday()} defaultValue={repair.paidDate ?? ""} />
+                    </label>
+                    <RepairPaymentFields
+                      finalCostCents={repair.finalCostCents}
+                      paymentMode={repair.paymentMode}
+                      paymentNote={repair.paymentNote}
+                      payments={payments.map((row) => ({ method: row.method, amountCents: row.amountCents }))}
+                    />
+                  </>
+                )}
               </>
             ) : null}
             <label>

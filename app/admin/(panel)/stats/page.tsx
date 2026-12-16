@@ -152,8 +152,9 @@ export default async function StatsPage({ searchParams }: { searchParams: Promis
       <div className="admin-stat-grid">
         {[
           ["Product revenue", formatCents(stats.sales.revenue), `${stats.sales.orders} paid orders · ${stats.sales.units} units sold`],
-          ["Repair revenue", formatCents(stats.repairs.revenue), `${stats.repairs.count} completed repairs`],
-          ["Combined revenue", formatCents(statsInteger(stats.sales.revenue + stats.repairs.revenue)), "Product revenue + recorded repair final costs"],
+          ["Repair revenue", formatCents(stats.repairs.revenue), `${stats.repairs.count} completed repairs · before tax`],
+          ["Repair tax collected", formatCents(stats.repairs.tax), "HST on completed repairs with a tax breakdown"],
+          ["Combined revenue", formatCents(statsInteger(stats.sales.revenue + stats.repairs.revenue)), "Product revenue + repair revenue (before tax)"],
           ["Order payments", formatCents(stats.sales.paid), `Includes ${formatCents(stats.sales.tax)} tax + ${formatCents(stats.sales.delivery)} delivery`],
         ].map(([label, value, detail]) => <section className="admin-panel-card admin-stat-card" key={label}>
           <h2>{label}</h2><div className="admin-stat-value">{value}</div><p>{detail}</p>
@@ -195,7 +196,7 @@ export default async function StatsPage({ searchParams }: { searchParams: Promis
       </section>
       <section className="admin-panel-card">
         <h2>Products vs repairs</h2>
-        <p>Product revenue excludes saved tax and delivery. Repairs use final costs only; payment collection and repair tax are not tracked. {stats.repairs.unpriced} completed repairs have no final cost and contribute no revenue.</p>
+        <p>Product revenue excludes saved tax and delivery. Repair revenue is the amount before tax; repairs saved before the tax options existed use their final cost. Repair tax collected is shown separately. {stats.repairs.unpriced} completed repairs have no final cost and contribute no revenue.</p>
         <p>Product sales use the paid date (verified date, then order date for older records). Cancelled orders and every payment status other than paid, including refunded, are excluded. Repairs use the completion date.</p>
         <div className="admin-table-wrap"><table className="admin-table admin-stats-trend">
           <caption>Revenue trend for the selected period ({period.group} grouping). Weekly and monthly labels show the interval start; totals include only selected dates. Intervals with no records are omitted.</caption>

@@ -119,6 +119,10 @@ export function buildRepairInvoice(input: {
     issueDescription: string;
     estimatedCostCents: number | null;
     finalCostCents: number | null;
+    taxMode?: "add" | "included" | null;
+    taxRateBps?: number | null;
+    subtotalCents?: number | null;
+    taxCents?: number | null;
   };
   payments: { method: string; amountCents: number }[];
   footer?: string | null;
@@ -126,9 +130,21 @@ export function buildRepairInvoice(input: {
   const { repair, payments } = input;
   const hasPrice = repair.finalCostCents != null || repair.estimatedCostCents != null;
   const totalCents = repair.finalCostCents ?? repair.estimatedCostCents ?? 0;
-  const totals: InvoiceData["totals"] = hasPrice
-    ? [{ label: "Estimated total", value: formatCents(totalCents), strong: true }]
-    : [];
+  // Repairs saved with a tax option show the breakdown; older repairs keep the single total.
+  const breakdown =
+    repair.taxMode && repair.finalCostCents != null && repair.subtotalCents != null && repair.taxCents != null
+      ? { subtotalCents: repair.subtotalCents, taxCents: repair.taxCents, rateBps: repair.taxRateBps ?? 0 }
+      : null;
+  const percent = breakdown ? breakdown.rateBps / 100 : 0;
+  const totals: InvoiceData["totals"] = breakdown
+    ? [
+        { label: "Subtotal", value: formatCents(breakdown.subtotalCents) },
+        { label: `HST (${Number.isInteger(percent) ? percent : percent.toFixed(2)}%)`, value: formatCents(breakdown.taxCents) },
+        { label: "Total", value: formatCents(totalCents), strong: true },
+      ]
+    : hasPrice
+      ? [{ label: "Estimated total", value: formatCents(totalCents), strong: true }]
+      : [];
 
   const details: InvoiceData["details"] = [
     { label: "Device", value: [repair.deviceType, repair.brand, repair.model].filter(Boolean).join(" · ") },
@@ -153,8 +169,8 @@ export function buildRepairInvoice(input: {
         name: repair.serviceType,
         sub: [repair.brand, repair.model].filter(Boolean).join(" "),
         qty: 1,
-        unit: hasPrice ? formatCents(totalCents) : "",
-        total: hasPrice ? formatCents(totalCents) : "",
+        unit: hasPrice ? formatCents(breakdown ? breakdown.subtotalCents : totalCents) : "",
+        total: hasPrice ? formatCents(breakdown ? breakdown.subtotalCents : totalCents) : "",
       },
     ],
     showTax: false,

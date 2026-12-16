@@ -162,6 +162,13 @@
       "when": 1793100000000,
       "tag": "0022_admin_login_codes",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "5",
+      "when": 1793200000000,
+      "tag": "0023_repair_tax",
+      "breakpoints": true
     }
   ]
 }

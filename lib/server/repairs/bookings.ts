@@ -5,7 +5,8 @@ import { admins, repairBookings, repairPayments, repairStatusHistory, storeCusto
 import { buildRepairInvoice } from "@/lib/admin/invoice";
 import { replaceTorontoDate, torontoToday } from "@/lib/admin/calendar-date";
 import { adminCan, canAssignRepairs, canEditOrderDetails, canUpdateRepair } from "@/lib/admin/permissions";
-import { invoiceFooters } from "@/lib/server/catalog/settings";
+import { defaultTaxRate, invoiceFooters } from "@/lib/server/catalog/settings";
+import { calculateRepairTax, isRepairTaxMode, roundToCents, type RepairTaxMode } from "@/lib/repairs/tax";
 import { normalizeCanadianCountry, normalizeCanadianPhone, normalizeCanadianPostalCode, normalizeCanadianProvince } from "@/lib/address/canada";
 import {
   areServicesAllowed,
@@ -749,8 +750,36 @@ export async function updateAdminRepair(form: FormData, actor: AdminSessionUser)
   const internalNote = cleanText(form.get("internalNote"), 500) || null;
   const manages = canAssignRepairs(actor.role);
   const assignedAdminId = manages ? await activeAssignee(cleanText(form.get("assignedAdminId"), 80)) : current.repair.assignedAdminId;
-  const estimatedCostCents = manages ? repairCents(cleanText(form.get("estimatedCost"), 20)) : current.repair.estimatedCostCents;
-  const finalCostCents = manages ? repairCents(cleanText(form.get("finalCost"), 20)) : current.repair.finalCostCents;
+  const enteredEstimate = manages ? repairCents(cleanText(form.get("estimatedCost"), 20)) : current.repair.estimatedCostCents;
+  const estimatedCostCents = manages && enteredEstimate != null ? roundToCents(enteredEstimate) : enteredEstimate;
+  // Repair cost + tax option (new repairs). Card payments already include tax, so they are always treated as tax included.
+  let costFields: {
+    repairCostCents: number | null;
+    taxMode: RepairTaxMode | null;
+    taxRateBps: number | null;
+    subtotalCents: number | null;
+    taxCents: number | null;
+  } | null = null;
+  let finalCostCents = current.repair.finalCostCents;
+  if (manages && form.has("repairCost")) {
+    const entered = repairCents(cleanText(form.get("repairCost"), 20));
+    if (entered == null) {
+      costFields = { repairCostCents: null, taxMode: null, taxRateBps: null, subtotalCents: null, taxCents: null };
+      finalCostCents = null;
+    } else {
+      const chosen = cleanText(form.get("taxMode"), 10);
+      const paymentMode = cleanText(form.get("paymentMode"), 20);
+      const taxMode: RepairTaxMode = paymentMode === "card" ? "included" : isRepairTaxMode(chosen) ? chosen : "add";
+      const cost = roundToCents(entered);
+      const unchanged = current.repair.taxMode === taxMode && current.repair.repairCostCents === cost && current.repair.taxRateBps != null;
+      const rateBps = unchanged ? (current.repair.taxRateBps as number) : await defaultTaxRate();
+      const result = calculateRepairTax(cost, taxMode, rateBps);
+      costFields = { repairCostCents: cost, taxMode, taxRateBps: rateBps, subtotalCents: result.subtotalCents, taxCents: result.taxCents };
+      finalCostCents = result.finalCents;
+    }
+  } else if (manages) {
+    finalCostCents = repairCents(cleanText(form.get("finalCost"), 20));
+  }
   let paidDate = current.repair.paidDate;
   if (manages && form.has("paidDate")) {
     const raw = cleanText(form.get("paidDate"), 10);
@@ -809,6 +838,7 @@ export async function updateAdminRepair(form: FormData, actor: AdminSessionUser)
         assignedAdminId,
         estimatedCostCents,
         finalCostCents,
+        ...(costFields ?? {}),
         paidDate,
         paymentMode: paymentPlan ? paymentPlan.mode : locked.paymentMode,
         paymentNote: paymentPlan ? paymentPlan.note : locked.paymentNote,
