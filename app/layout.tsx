@@ -7,6 +7,7 @@ import { headers } from 'next/headers';
 import './globals.css';
 import './sale-pricing.css';
 import { GoogleAnalytics } from '@/components/site/google-analytics';
+import { analyticsEnabled } from '@/lib/analytics';
 import { PageMotion } from '@/components/site/page-motion';
 import { WhatsAppFloat } from '@/components/site/whatsapp-float';
 import { OG_IMAGE_ALT, OG_IMAGE_HEIGHT, OG_IMAGE_PATH, OG_IMAGE_WIDTH, SEO_ORIGIN, isSeoStagingHost } from '@/lib/seo';
@@ -59,7 +60,7 @@ export default async function RootLayout({ children }: Readonly<{
         <StorefrontCatalogProvider catalog={catalog} categories={categories}>{children}</StorefrontCatalogProvider>
         <WhatsAppFloat />
         <PageMotion />
-        <GoogleAnalytics />
+        <GoogleAnalytics enabled={analyticsEnabled()} />
       </body>
     </html>
   );

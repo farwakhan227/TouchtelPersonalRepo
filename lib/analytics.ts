@@ -31,3 +31,14 @@ export function trackDirectionsClick(label = "header") {
 export function trackRepairFormSubmit() {
   trackEvent("repair_form_submit", { event_category: "conversion", event_label: "book_a_repair" });
 }
+
+const ANALYTICS_HOSTS = new Set(["touchtel.ca", "www.touchtel.ca"]);
+
+/** Analytics runs only when this site's own configured address (APP_URL) is the live store. */
+export function analyticsEnabled(appUrl = process.env.APP_URL ?? "") {
+  try {
+    return ANALYTICS_HOSTS.has(new URL(appUrl).hostname);
+  } catch {
+    return false;
+  }
+}
