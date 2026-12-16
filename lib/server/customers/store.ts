@@ -25,6 +25,34 @@ export async function findOrCreateStoreCustomer(tx: CustomerWriter, input: { nam
   return id;
 }
 
+export class CustomerFormError extends Error {
+  constructor(readonly code: "name" | "email" | "phone" | "exists") {
+    super(code);
+  }
+}
+
+/** Add an in-store customer from the admin form. Name is required; phone and email are optional. */
+export async function createStoreCustomer(input: { name: string; phone: string; email: string }) {
+  const name = input.name.replace(/\s+/g, " ").trim().slice(0, 120);
+  const email = input.email.trim().toLowerCase().slice(0, 180);
+  const phone = input.phone.replace(/\s+/g, " ").trim();
+  if (name.length < 2) throw new CustomerFormError("name");
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new CustomerFormError("email");
+  if (phone) {
+    const digits = phone.replace(/\D/g, "");
+    if (phone.length > 40 || digits.length < 7 || digits.length > 15 || !/^\+?[\d\s().-]+$/.test(phone)) throw new CustomerFormError("phone");
+  }
+  const db = getDb();
+  if (email) {
+    const [existing] = await db.select({ id: storeCustomers.id }).from(storeCustomers).where(eq(storeCustomers.email, email)).limit(1);
+    if (existing) throw new CustomerFormError("exists");
+  }
+  const id = crypto.randomUUID();
+  const now = new Date().toISOString();
+  await db.insert(storeCustomers).values({ id, name, phone: phone || null, email: email || null, createdAt: now, updatedAt: now });
+  return id;
+}
+
 export async function searchStoreCustomers(query: string) {
   const term = query.replace(/\s+/g, " ").trim().slice(0, 80);
   if (!term) return [];
@@ -53,6 +81,7 @@ function amount(value: unknown) {
 export async function listStoreCustomers(
   query: string,
   range: { startIso?: string | null; endIso?: string | null } = {},
+  payment: "paid" | "unpaid" | "" = "",
 ) {
   const term = query.replace(/\s+/g, " ").trim().slice(0, 80);
   const pattern = term ? likePattern(term) : null;
@@ -64,6 +93,10 @@ export async function listStoreCustomers(
   }
   if (range.startIso) conditions.push(gte(storeCustomers.createdAt, range.startIso));
   if (range.endIso) conditions.push(lt(storeCustomers.createdAt, range.endIso));
+  // Unpaid = the customer still owes a balance on non-cancelled sales; Paid = nothing owed.
+  const owed = sql`(coalesce((select sum(orders.total_cents) from orders where orders.store_customer_id = store_customers.id and orders.fulfillment_status <> 'cancelled'), 0) - coalesce((select sum(order_payments.amount_cents) from order_payments inner join orders on orders.id = order_payments.order_id where orders.store_customer_id = store_customers.id and orders.fulfillment_status <> 'cancelled'), 0))`;
+  if (payment === "unpaid") conditions.push(sql`${owed} > 0`);
+  if (payment === "paid") conditions.push(sql`${owed} <= 0`);
   const rows = await getDb()
     .select({
       id: storeCustomers.id,

@@ -1928,3 +1928,8 @@
   font-size: 14px;
   line-height: 1;
 }
+
+/* Clickable table rows (customers list). */
+.admin-app .admin-table tr.admin-row-link { cursor: pointer; }
+.admin-app .admin-table tr.admin-row-link:hover td { background: #f7f9fb; }
+.admin-app a.admin-primary { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; box-sizing: border-box; height: 40px; padding: 8px 14px; border-radius: 6px; font-size: 14px; font-weight: 700; line-height: 1; }

@@ -1,4 +1,6 @@
 import { hasActiveFilters, isTodayFilter, readDateRange, todayFilterHref } from "@/lib/admin/list-filters";
+import { AutoSubmitSelect } from "@/components/admin/auto-submit-select";
+import { ClickableRow } from "@/components/admin/clickable-row";
 import { formatCents } from "@/lib/server/catalog/text";
 import { listStoreCustomers } from "@/lib/server/customers/store";
 import type { Metadata } from "next";
@@ -10,20 +12,21 @@ export const metadata: Metadata = { title: "Customers · Admin" };
 export default async function AdminCustomersPage({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string; from?: string; to?: string }>;
+  searchParams: Promise<{ q?: string; from?: string; to?: string; payment?: string }>;
 }) {
   const params = await searchParams;
   const query = params.q?.trim() ?? "";
+  const payment = params.payment === "paid" || params.payment === "unpaid" ? params.payment : "";
   const range = readDateRange(params.from, params.to);
   let rows: Awaited<ReturnType<typeof listStoreCustomers>> = [];
   let unavailable = false;
   try {
-    rows = await listStoreCustomers(query, { startIso: range.startIso, endIso: range.endIso });
+    rows = await listStoreCustomers(query, { startIso: range.startIso, endIso: range.endIso }, payment);
   } catch (error) {
     unavailable = true;
     console.error("Customer list failed", error instanceof Error ? error.message : "unknown");
   }
-  const filtersOn = hasActiveFilters({ q: params.q, from: range.from, to: range.to });
+  const filtersOn = hasActiveFilters({ q: params.q, from: range.from, to: range.to, payment });
 
   return (
     <div className="admin-catalog admin-customers">
@@ -43,7 +46,16 @@ export default async function AdminCustomersPage({
           To
           <input name="to" type="date" defaultValue={range.to} />
         </label>
+        <label>
+          Payment
+          <AutoSubmitSelect name="payment" defaultValue={payment}>
+            <option value="">All</option>
+            <option value="paid">Paid (nothing owed)</option>
+            <option value="unpaid">Unpaid (balance owed)</option>
+          </AutoSubmitSelect>
+        </label>
         <button className="admin-primary" type="submit">Search</button>
+        <Link className="admin-primary" href="/admin/customers/new">Add new customer</Link>
         {filtersOn ? <a className="admin-quiet" href="/admin/customers">Clear filters</a> : null}
       </form>
       {unavailable ? (
@@ -72,7 +84,7 @@ export default async function AdminCustomersPage({
             </thead>
             <tbody>
               {rows.map((row) => (
-                <tr key={row.id}>
+                <ClickableRow key={row.id} href={`/admin/customers/${row.id}`}>
                   <td>{row.name}</td>
                   <td>{row.phone || "—"}</td>
                   <td>{row.email || "—"}</td>
@@ -83,7 +95,7 @@ export default async function AdminCustomersPage({
                   <td>
                     <Link href={`/admin/customers/${row.id}`}>View</Link>
                   </td>
-                </tr>
+                </ClickableRow>
               ))}
             </tbody>
           </table>
