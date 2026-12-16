@@ -13,6 +13,8 @@ const ERROR_MESSAGES: Record<string, string> = {
   invalid: "Incorrect email or password.",
   unavailable: "Sign-in is unavailable right now.",
   limited: "Too many attempts. Try again later.",
+  "code-expired": "Your sign-in code expired. Sign in again to get a new one.",
+  "code-unavailable": "The sign-in code could not be emailed. Try again, or contact the site owner.",
 };
 
 const NOTICES: Record<string, string> = {

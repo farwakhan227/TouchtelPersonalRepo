@@ -91,6 +91,13 @@
   font-size: 14px;
 }
 
+.admin-login .admin-note.admin-note-red {
+  background: #fff7f7;
+  color: #9d0010;
+  border-left-color: #ed0014;
+  font-weight: 600;
+}
+
 .admin-login button:disabled {
   opacity: 0.6;
   cursor: not-allowed;

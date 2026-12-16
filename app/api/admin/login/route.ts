@@ -1,11 +1,7 @@
 import { claimRateLimit, releaseRateLimit } from "@/lib/server/admin/rate-limit";
-import {
-  ADMIN_SESSION_COOKIE,
-  adminSessionCookieOptions,
-  authenticateAdmin,
-  createAdminSession,
-} from "@/lib/server/admin-auth";
+import { authenticateAdmin } from "@/lib/server/admin-auth";
 import { adminRedirect } from "@/lib/server/admin/redirect";
+import { ADMIN_LOGIN_CHALLENGE_COOKIE, adminLoginChallengeCookieOptions, startAdminLoginCode } from "@/lib/server/admin/login-code";
 
 export const dynamic = "force-dynamic";
 
@@ -40,10 +36,12 @@ export async function POST(request: Request) {
     await releaseRateLimit(claim);
     claim = null;
 
-    const token = await createAdminSession(admin.id);
+    // Correct password: email a code. The session is only created after the code is verified.
     const next = safeAdminNext(String(form.get("next") ?? ""));
-    const response = redirectTo(request, next || "/admin");
-    response.cookies.set(ADMIN_SESSION_COOKIE, token, adminSessionCookieOptions());
+    const started = await startAdminLoginCode(admin, next);
+    if (started.status !== "sent") return redirectTo(request, "/admin/login?error=code-unavailable");
+    const response = redirectTo(request, "/admin/login/verify");
+    response.cookies.set(ADMIN_LOGIN_CHALLENGE_COOKIE, started.token, adminLoginChallengeCookieOptions());
     return response;
   } catch (error) {
     if (claim) await releaseRateLimit(claim).catch(() => undefined);

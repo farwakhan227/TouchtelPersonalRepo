@@ -21,6 +21,8 @@ const LIMITS = {
   "admin-password-otp": { max: 5, windowMs: 60 * 60 * 1000 },
   "admin-password-otp-ip": { max: 20, windowMs: 60 * 60 * 1000 },
   "admin-password-verify": { max: 10, windowMs: 15 * 60 * 1000 },
+  "admin-login-code": { max: 12, windowMs: 15 * 60 * 1000 },
+  "admin-login-resend": { max: 6, windowMs: 15 * 60 * 1000 },
 } as const;
 
 export type AdminRateAction = keyof typeof LIMITS;

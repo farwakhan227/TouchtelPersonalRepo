@@ -845,12 +845,12 @@ export async function updateAdminRepair(form: FormData, actor: AdminSessionUser)
       const paidDateChanged = (locked.paidDate ?? null) !== (paidDate ?? null);
       if (afterText !== beforeText || paidDateChanged) {
         if (afterText) {
-          paymentEvent = `Payment recorded: ${afterText}${paidDate ? ` (paid ${paidDate})` : ""}`;
+          paymentEvent = `Payment recorded: ${afterText}${paidDate ? ` (payment date ${paidDate})` : ""}`;
           if (beforeText && beforeText !== afterText) paymentEvent += `. Previously: ${beforeText}`;
         } else if (beforeText) {
           paymentEvent = `Payment removed. Previously: ${beforeText}`;
         } else if (paidDateChanged) {
-          paymentEvent = paidDate ? `Paid date set to ${paidDate}` : "Paid date cleared";
+          paymentEvent = paidDate ? `Payment date set to ${paidDate}` : "Payment date cleared";
         }
       }
       await tx.delete(repairPayments).where(eq(repairPayments.repairId, locked.id));

@@ -34,8 +34,38 @@ function getDummyPasswordHash(): Promise<string> {
   return dummyPasswordHash;
 }
 
-export function adminSessionCookieOptions(maxAge = SESSION_MAX_AGE_SECONDS) {
-  return { ...sessionCookieBase(), maxAge };
+/** No maxAge means a session cookie: the browser forgets it when it closes. Pass 0 to clear it. */
+export function adminSessionCookieOptions(maxAge?: number) {
+  return maxAge === undefined ? sessionCookieBase() : { ...sessionCookieBase(), maxAge };
+}
+
+/** How long a session survives after its tab reports closing, unless another tab or page keeps it alive. */
+export const ADMIN_CLOSING_GRACE_MS = 20_000;
+
+async function adminSessionTokenHash() {
+  const token = (await cookies()).get(ADMIN_SESSION_COOKIE)?.value;
+  return token ? hashSessionToken(token) : null;
+}
+
+/** A tab was closed or left: end the session shortly, unless a keepalive arrives first. */
+export async function markAdminSessionClosing(): Promise<void> {
+  const tokenHash = await adminSessionTokenHash();
+  if (!tokenHash) return;
+  const soon = new Date(Date.now() + ADMIN_CLOSING_GRACE_MS).toISOString();
+  const db = getDb();
+  const [row] = await db.select({ id: adminSessions.id, expiresAt: adminSessions.expiresAt }).from(adminSessions).where(eq(adminSessions.tokenHash, tokenHash)).limit(1);
+  if (row && row.expiresAt > soon) await db.update(adminSessions).set({ expiresAt: soon }).where(eq(adminSessions.id, row.id));
+}
+
+/** An admin page is open: restore the normal session length if the session is still valid. */
+export async function keepAdminSessionAlive(): Promise<boolean> {
+  const tokenHash = await adminSessionTokenHash();
+  if (!tokenHash) return false;
+  const db = getDb();
+  const [row] = await db.select({ id: adminSessions.id, expiresAt: adminSessions.expiresAt }).from(adminSessions).where(eq(adminSessions.tokenHash, tokenHash)).limit(1);
+  if (!row || row.expiresAt <= new Date().toISOString()) return false;
+  await db.update(adminSessions).set({ expiresAt: sessionExpiresAt() }).where(eq(adminSessions.id, row.id));
+  return true;
 }
 
 export async function authenticateAdmin(email: string, password: string): Promise<AdminSessionUser | null> {

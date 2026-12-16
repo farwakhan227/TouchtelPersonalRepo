@@ -31,7 +31,7 @@ const messages: Record<string, string> = {
   "payment-requires-final": "Enter a final cost before recording payment.",
   invalid: "Check the device, brand, service, and issue, then try again.",
   "invalid-date": "Choose a valid order date.",
-  "invalid-paid-date": "Choose a valid paid date. It cannot be in the future.",
+  "invalid-paid-date": "Choose a valid payment date. It cannot be in the future.",
   unavailable: "The repair could not be saved. Refresh and try again.",
 };
 
@@ -102,7 +102,7 @@ export default async function AdminRepairDetailPage({
           <div><dt>Assigned</dt><dd>{technicianName ?? "Unassigned"}</dd></div>
           <div><dt>Estimated cost</dt><dd>{money(repair.estimatedCostCents)}</dd></div>
           <div><dt>Final cost</dt><dd>{money(repair.finalCostCents)}</dd></div>
-          <div><dt>Paid date</dt><dd>{repair.paidDate ? formatTorontoCalendarDay(repair.paidDate) : "Not set"}</dd></div>
+          <div><dt>Payment date</dt><dd>{repair.paidDate ? formatTorontoCalendarDay(repair.paidDate) : "Not set"}</dd></div>
           <div><dt>Payment</dt><dd>{paymentLabel}</dd></div>
           {payments.length ? (
             <div>
@@ -182,7 +182,7 @@ export default async function AdminRepairDetailPage({
                   <input name="finalCost" inputMode="decimal" defaultValue={centsToInput(repair.finalCostCents)} placeholder="129.99" />
                 </label>
                 <label>
-                  Paid date
+                  Payment date
                   <input name="paidDate" type="date" max={torontoToday()} defaultValue={repair.paidDate ?? ""} />
                 </label>
                 <RepairPaymentFields
@@ -225,7 +225,7 @@ export default async function AdminRepairDetailPage({
         <ol className="repair-history">
           {history.map((entry) => {
             // Payment entries are written by the system when a payment or Paid date changes.
-            const isPayment = !entry.customerVisibleNote && /^(Payment recorded|Payment removed|Paid date )/.test(entry.internalNote ?? "");
+            const isPayment = !entry.customerVisibleNote && /^(Payment recorded|Payment removed|Payment date |Paid date )/.test(entry.internalNote ?? "");
             return (
               <li key={entry.id}>
                 <strong>{isPayment ? "Payment" : repairStatusLabels[entry.status as RepairStatus] ?? entry.status}</strong>

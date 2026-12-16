@@ -57,6 +57,23 @@ export const adminPasswordResetTokens = mysqlTable(
 );
 
 /** One-time email code that authorizes a logged-in administrator to set a new password. */
+/** Email code checked after a correct admin password, before a session is created. */
+export const adminLoginCodes = mysqlTable(
+  "admin_login_codes",
+  {
+    id: varchar("id", ID).primaryKey(),
+    adminId: varchar("admin_id", ID).notNull().references(() => admins.id, { onDelete: "cascade" }),
+    challengeHash: varchar("challenge_hash", { length: 64 }).notNull().unique(),
+    codeHash: varchar("code_hash", { length: 255 }).notNull(),
+    nextPath: varchar("next_path", { length: 255 }),
+    attempts: int("attempts").notNull().default(0),
+    sentAt: varchar("sent_at", ISO).notNull(),
+    expiresAt: varchar("expires_at", ISO).notNull(),
+    createdAt: iso("created_at"),
+  },
+  (table) => [index("admin_login_codes_admin_id_idx").on(table.adminId)],
+);
+
 export const adminPasswordOtps = mysqlTable(
   "admin_password_otps",
   {

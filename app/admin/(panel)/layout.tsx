@@ -1,3 +1,4 @@
+import { AdminSessionGuard } from "@/components/admin/session-guard";
 import { AdminShell } from "@/components/admin/admin-shell";
 import { redirectToPublicPage } from "@/lib/server/admin/redirect";
 import { getCurrentAdmin } from "@/lib/server/admin-auth";
@@ -14,5 +15,10 @@ export default async function AdminPanelLayout({ children }: { children: React.R
   const admin = await getCurrentAdmin();
   if (!admin) redirectToPublicPage("/admin/login");
 
-  return <AdminShell admin={admin}>{children}</AdminShell>;
+  return (
+    <>
+      <AdminSessionGuard />
+      <AdminShell admin={admin}>{children}</AdminShell>
+    </>
+  );
 }
