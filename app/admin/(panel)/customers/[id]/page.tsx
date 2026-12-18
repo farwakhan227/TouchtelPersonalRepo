@@ -1,3 +1,4 @@
+import { CustomerCreatedDialog } from "@/components/admin/customer-created-dialog";
 import { formatTorontoDateTime } from "@/lib/admin/calendar-date";
 import { walkInPaymentLabels } from "@/lib/orders/status";
 import { repairStatusLabels, type RepairStatus } from "@/lib/repairs/status";
@@ -30,7 +31,7 @@ export default async function AdminCustomerDetailPage({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ error?: string; saved?: string }>;
+  searchParams: Promise<{ error?: string; saved?: string; created?: string }>;
 }) {
   const { id } = await params;
   const query = await searchParams;
@@ -41,6 +42,7 @@ export default async function AdminCustomerDetailPage({
 
   return (
     <div className="admin-catalog admin-customers admin-customer-detail">
+      <CustomerCreatedDialog key={customer.id} open={query.created === "1"} customerId={customer.id} customerName={customer.name} />
       <p><Link href="/admin/customers">Back to customers</Link></p>
       {error ? <p className="admin-notice admin-notice-error" role="alert">{error}</p> : null}
       {query.saved === "payment" ? <p className="admin-notice" role="status">Payment recorded.</p> : null}

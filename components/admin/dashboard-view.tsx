@@ -33,12 +33,14 @@ export function DashboardView({
 }) {
   return (
     <div className="admin-dashboard">
+      {/* Cash in vault section hidden for now. Uncomment to show it again.
       <section className="admin-panel-card" aria-label="Cash Balance">
         <h2>Cash Balance</h2>
         <p>Current cash in the vault. Manage deposits and expenses from Expenses.</p>
         <div className="admin-stat-value">{formatCents(cashBalanceCents)}</div>
-        {/* <p><Link href="/admin/expenses">Open Expenses</Link></p> */}
+        <p><Link href="/admin/expenses">Open Expenses</Link></p>
       </section>
+      */}
       <section className="admin-stat-grid" aria-label="Summary">
         {summaryCards.map((card) => (
           <Card key={card.key} className="admin-stat-card gap-0 border-[#e5e9ee] bg-white py-0 text-[#101113] shadow-none">

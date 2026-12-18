@@ -6,6 +6,7 @@ import type { Metadata } from 'next';
 import { headers } from 'next/headers';
 import './globals.css';
 import './sale-pricing.css';
+import { DatePickerOnClick } from '@/components/site/date-picker-on-click';
 import { GoogleAnalytics } from '@/components/site/google-analytics';
 import { analyticsEnabled } from '@/lib/analytics';
 import { PageMotion } from '@/components/site/page-motion';
@@ -60,6 +61,7 @@ export default async function RootLayout({ children }: Readonly<{
         <StorefrontCatalogProvider catalog={catalog} categories={categories}>{children}</StorefrontCatalogProvider>
         <WhatsAppFloat />
         <PageMotion />
+        <DatePickerOnClick />
         <GoogleAnalytics enabled={analyticsEnabled()} />
       </body>
     </html>

@@ -12,6 +12,8 @@ const messages: Record<string, string> = {
   "invalid-amount": "invalid-amount",
   "invalid-date": "invalid-date",
   "insufficient-cash": "insufficient-cash",
+  "invalid-payment": "invalid-payment",
+  "invalid-split": "invalid-split",
   "not-found": "not-found",
   forbidden: "forbidden",
 };

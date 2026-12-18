@@ -10,7 +10,7 @@ export function saleCompleteBlock(input: {
   if (input.submitting) return "";
   if (input.quoting) return "Calculating the total.";
   if (!input.planOk) return input.planMessage || "The sale total could not be calculated.";
-  if (!input.cashReady) return input.received.trim() ? "Amount received must cover the cash amount." : "Enter the cash amount received.";
+  if (!input.cashReady) return input.received.trim() ? "Cash Received must cover the cash amount." : "Enter the cash amount received.";
   return "";
 }
 

@@ -169,6 +169,20 @@
       "when": 1793200000000,
       "tag": "0023_repair_tax",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "5",
+      "when": 1793300000000,
+      "tag": "0024_expense_deduct_from_stats",
+      "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "5",
+      "when": 1793400000000,
+      "tag": "0025_expense_payment_method",
+      "breakpoints": true
     }
   ]
 }

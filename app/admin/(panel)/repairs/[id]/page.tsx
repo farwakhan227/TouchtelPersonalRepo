@@ -201,7 +201,7 @@ export default async function AdminRepairDetailPage({
                     </label>
                     <label>
                       Payment date
-                      <input name="paidDate" type="date" max={torontoToday()} defaultValue={repair.paidDate ?? ""} />
+                      <input name="paidDate" type="date" max={torontoToday()} defaultValue={repair.paidDate ?? torontoToday()} />
                     </label>
                     <RepairPaymentFields
                       finalCostCents={repair.finalCostCents}

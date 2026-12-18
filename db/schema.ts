@@ -638,6 +638,13 @@ export const expenses = mysqlTable(
     amountCents: int("amount_cents").notNull(),
     vaultBeforeCents: int("vault_before_cents").notNull(),
     vaultAfterCents: int("vault_after_cents").notNull(),
+    /** When true, this expense is subtracted from the totals on the Stats page. */
+    deductFromStats: boolean("deduct_from_stats").notNull().default(false),
+    /** cash, card, etransfer or split. The three amounts below always add up to amountCents. */
+    paymentMethod: varchar("payment_method", { length: 10 }).notNull().default("cash"),
+    cashCents: int("cash_cents").notNull().default(0),
+    cardCents: int("card_cents").notNull().default(0),
+    etransferCents: int("etransfer_cents").notNull().default(0),
     adminId: varchar("admin_id", ID).references(() => admins.id, { onDelete: "set null" }),
     createdAt: iso("created_at"),
     updatedAt: iso("updated_at"),

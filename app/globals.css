@@ -336,4 +336,5 @@ h1{font-size:clamp(44px,5.4vw,76px)}
   .help span { min-width: 0; overflow: hidden; }
   .help strong { display: block; overflow: hidden; text-overflow: ellipsis; }
 }
-
+/* Date fields open their calendar on click anywhere (components/site/date-picker-on-click.tsx). */
+input:is([type="date"],[type="datetime-local"],[type="month"],[type="week"],[type="time"]):not(:disabled):not([readonly]){cursor:pointer}

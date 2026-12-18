@@ -894,7 +894,7 @@ export function InStoreSale() {
             {mode === "card" && quote && dueCents != null && dueCents > 0 ? <CardTaxInfo amountCents={dueCents} taxRate={quote.taxRate} /> : null}
             {cashDue > 0 ? (
               <div className="in-store-tender">
-                <label>Amount received
+                <label>Cash Received
                   <input inputMode="decimal" value={received} onChange={(event) => { if (isCentsDraft(event.target.value)) setReceived(event.target.value); }} placeholder="0.00" />
                 </label>
                 <p>Change to return: {changeCents == null ? "—" : money(changeCents)}</p>

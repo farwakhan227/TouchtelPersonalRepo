@@ -27,7 +27,7 @@ test("complete sale stays blocked until the payment details are valid", () => {
   assert.equal(saleCompleteBlock({ ...ready, planOk: false, planMessage: "Select a customer." }), "Select a customer.");
   assert.equal(saleCompleteBlock({ ...ready, planOk: false, planMessage: "" }), "The sale total could not be calculated.");
   assert.equal(saleCompleteBlock({ ...ready, cashReady: false, received: "" }), "Enter the cash amount received.");
-  assert.equal(saleCompleteBlock({ ...ready, cashReady: false, received: "1.00" }), "Amount received must cover the cash amount.");
+  assert.equal(saleCompleteBlock({ ...ready, cashReady: false, received: "1.00" }), "Cash Received must cover the cash amount.");
   assert.equal(saleContactIssue("", ""), "");
   assert.equal(saleContactIssue("not-an-email", ""), "Enter a valid email address, or leave it blank.");
   assert.equal(saleContactIssue("ada@shop.test", "12"), "Enter a valid phone number, or leave it blank.");

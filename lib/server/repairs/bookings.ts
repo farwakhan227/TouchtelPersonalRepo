@@ -789,6 +789,9 @@ export async function updateAdminRepair(form: FormData, actor: AdminSessionUser)
   }
   const paymentNote = manages && form.has("paymentNote") ? cleanText(form.get("paymentNote"), 500) || null : current.repair.paymentNote;
   const paymentPlan = manages ? repairPaymentRows(form, finalCostCents, paymentNote) : null;
+  // The payment date field is pre-filled with today. Without a recorded payment, keep a repair that had
+  // no payment date unset, so saving other fields does not move its revenue date in Stats.
+  if (!current.repair.paidDate && paymentPlan && paymentPlan.rows.length === 0) paidDate = null;
   const editingCustomer = form.has("name");
   const customerName = editingCustomer ? cleanText(form.get("name"), 150) : current.repair.customerName;
   const customerEmail = editingCustomer ? cleanText(form.get("email"), 150).toLowerCase() : current.repair.customerEmail;

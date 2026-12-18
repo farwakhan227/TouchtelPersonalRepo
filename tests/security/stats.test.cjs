@@ -154,6 +154,7 @@ test('daily sale summary splits paid order totals and completed walk-in repair f
   const fixtures = [
     [['online', '19000'], ['walk-in', '20000']],
     [['320000']],
+    [['9000']],
   ];
   const database = drizzle({ query: async (query, params) => {
     queries.push({ sql: query.sql, params });
@@ -170,13 +171,18 @@ test('daily sale summary splits paid order totals and completed walk-in repair f
   assert.equal(result.saleOnlineCents, 19000);
   assert.equal(result.saleInStoreCents, 20000);
   assert.equal(result.repairInStoreCents, 320000);
-  assert.equal(result.totalCents, 359000);
+  assert.equal(result.grossCents, 359000);
+  assert.equal(result.expensesCents, 9000);
+  assert.equal(result.totalCents, 350000);
   assert.equal(result.channels.length, 3);
-  assert.equal(queries.length, 2);
+  assert.equal(queries.length, 3);
   assert.ok(queries[0].params.includes('paid'));
   assert.ok(queries[0].params.includes(period.start));
   assert.ok(queries[1].params.includes('walk-in'));
   assert.ok(queries[1].params.includes('completed'));
+  assert.match(queries[2].sql, /deduct_from_stats/);
+  assert.ok(queries[2].params.includes(period.from));
+  assert.ok(queries[2].params.includes(period.to));
 });
 
 test('payment method summary merges walk-in tenders, repair tenders, and online checkout methods', async () => {
@@ -185,6 +191,7 @@ test('payment method summary merges walk-in tenders, repair tenders, and online 
     [['cash', '10000'], ['card', '20000']],
     [['etransfer', '5000']],
     [['card', '15000'], ['cod', '3000'], ['etransfer', '7000']],
+    [['4000', '1500', '0']],
   ];
   const database = drizzle({ query: async (query, params) => {
     queries.push({ sql: query.sql, params });
@@ -196,15 +203,26 @@ test('payment method summary merges walk-in tenders, repair tenders, and online 
   })('@/lib/server/admin/stats');
   const period = resolveStatsPeriod({ period: 'monthly' }, new Date('2026-11-18T12:00:00Z'));
   const result = await getPaymentMethodSummary(period);
-  assert.equal(result.methods.find((row) => row.key === 'cash').amountCents, 13000);
-  assert.equal(result.methods.find((row) => row.key === 'card').amountCents, 35000);
-  assert.equal(result.methods.find((row) => row.key === 'etransfer').amountCents, 12000);
-  assert.equal(result.totalCents, 60000);
-  assert.equal(queries.length, 3);
+  // Ticked expenses: $4 cash and $1.50 card come off those methods only.
+  const cash = result.methods.find((row) => row.key === 'cash');
+  const card = result.methods.find((row) => row.key === 'card');
+  const etransfer = result.methods.find((row) => row.key === 'etransfer');
+  assert.equal(cash.grossCents, 13000);
+  assert.equal(cash.amountCents, 9000);
+  assert.equal(card.grossCents, 35000);
+  assert.equal(card.amountCents, 33500);
+  assert.equal(etransfer.amountCents, 12000);
+  assert.equal(etransfer.expensesCents, 0);
+  assert.equal(result.grossCents, 60000);
+  assert.equal(result.expensesCents, 5500);
+  assert.equal(result.totalCents, 54500);
+  assert.equal(queries.length, 4);
   assert.match(queries[0].sql, /order_payments/);
   assert.match(queries[1].sql, /repair_payments/);
   assert.ok(queries[2].params.includes('online'));
   assert.ok(queries[2].params.includes('paid'));
+  assert.match(queries[3].sql, /deduct_from_stats/);
+  assert.match(queries[3].sql, /cash_cents/);
 });
 
 test('dashboard source snapshot uses the paid sales rule and current repair statuses', async () => {

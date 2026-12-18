@@ -69,7 +69,7 @@ export function RepairCostFields({
         <fieldset className="in-store-section">
           <legend>Tax calculation</legend>
           <div className="in-store-payments">
-            <label>
+            <label className={cardLocked ? "is-disabled" : undefined} aria-disabled={cardLocked || undefined} title={cardLocked ? "Not available for Card machine payments" : undefined}>
               <input type="radio" name="taxMode" value="add" checked={mode === "add"} disabled={cardLocked} onChange={() => setChosenMode("add")} />
               Add tax
             </label>
@@ -95,7 +95,8 @@ export function RepairCostFields({
       </div>
       <label>
         Payment date
-        <input name="paidDate" type="date" max={maxPaidDate} defaultValue={paidDate ?? ""} />
+        {/* Defaults to today. The server only keeps a new date once a payment is recorded. */}
+        <input name="paidDate" type="date" max={maxPaidDate} defaultValue={paidDate ?? maxPaidDate} />
       </label>
       <RepairPaymentFields
         finalCostCents={result?.finalCents ?? null}

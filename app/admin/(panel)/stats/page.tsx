@@ -10,6 +10,11 @@ import { formatCents } from "@/lib/server/catalog/text";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Sales & Repairs Stats · Admin" };
 
+/** Expenses show as a negative amount, e.g. -$20.00; none shows $0.00. */
+function expenseAmount(cents: number) {
+  return cents > 0 ? `-${formatCents(cents)}` : formatCents(0);
+}
+
 function shareLabel(sharePercent: number) {
   return `${sharePercent.toFixed(1)}% of total`;
 }
@@ -30,14 +35,25 @@ export default async function StatsPage({ searchParams }: { searchParams: Promis
     daily: daily ? {
       title: "Daily sale summary",
       note: "Paid sales use total charged; walk-in repairs use completed final cost.",
-      rows: daily.channels.map((row) => ({ label: row.label, amount: formatCents(row.amountCents), share: shareLabel(row.sharePercent) })),
+      rows: [
+        ...daily.channels.map((row) => ({ label: row.label, amount: formatCents(row.amountCents), share: shareLabel(row.sharePercent) })),
+        ...(daily.expensesCents > 0 ? [{ label: "Expenses deducted", amount: formatCents(daily.expensesCents), share: "" }] : []),
+      ],
       total: { label: "Total", amount: formatCents(daily.totalCents) },
     } : null,
     payments: payments ? {
       title: "Payment method statistics",
       note: "Walk-in and repair tenders use payment rows; online paid orders use checkout method (COD counts as cash).",
-      rows: payments.methods.map((row) => ({ label: row.label, amount: formatCents(row.amountCents), share: shareLabel(row.sharePercent) })),
-      total: { label: "Total", amount: formatCents(payments.totalCents) },
+      rows: [
+        ...payments.methods.map((row) => ({
+          label: row.label,
+          amount: formatCents(row.grossCents),
+          share: `${shareLabel(row.sharePercent)} · Expense: ${expenseAmount(row.expensesCents)}`,
+        })),
+        { label: "Total expense", amount: expenseAmount(payments.expensesCents), share: shareLabel(payments.expenseSharePercent) },
+        { label: "Total without expense", amount: formatCents(payments.grossCents), share: "" },
+      ],
+      total: { label: "Total after expense", amount: formatCents(payments.totalCents) },
     } : null,
   };
   const maximum = stats?.trend.reduce((max, row) => Math.max(max, row.products, row.repairs), 1) ?? 1;
@@ -62,7 +78,8 @@ export default async function StatsPage({ searchParams }: { searchParams: Promis
       <div className="admin-stat-grid admin-stat-grid-4">
         {[
           ...daily.channels.map((row) => [row.label, formatCents(row.amountCents), shareLabel(row.sharePercent)] as const),
-          ["Total", formatCents(daily.totalCents), "All channels"] as const,
+          ["Expenses deducted", formatCents(daily.expensesCents), "Expenses marked \"Deduct this from total cash balance\""] as const,
+          ["Total", formatCents(daily.totalCents), daily.expensesCents > 0 ? `All channels (${formatCents(daily.grossCents)}) minus expenses` : "All channels"] as const,
         ].map(([label, value, detail]) => (
           <section className="admin-panel-card admin-stat-card" key={label}>
             <h2>{label}</h2>
@@ -105,15 +122,33 @@ export default async function StatsPage({ searchParams }: { searchParams: Promis
     </section> : null}
     {payments ? <section className="admin-panel-card">
       <h2>Payment method statistics</h2>
-      <p>{payments.from} — {payments.to} (inclusive, Toronto). Walk-in and repair tenders use payment rows; online paid orders use checkout method (COD counts as cash).</p>
-      <div className="admin-stat-grid admin-stat-grid-3">
+      <p>{payments.from} — {payments.to} (inclusive, Toronto). Walk-in and repair tenders use payment rows; online paid orders use checkout method (COD counts as cash). Expenses are those ticked &quot;Deduct this from total cash balance&quot;, by expense date.</p>
+      <div className="admin-stat-grid admin-stat-grid-4">
         {payments.methods.map((row) => (
           <section className="admin-panel-card admin-stat-card" key={row.key}>
             <h2>{row.label}</h2>
-            <div className="admin-stat-value">{formatCents(row.amountCents)}</div>
+            <div className="admin-stat-value">{formatCents(row.grossCents)}</div>
             <p>{shareLabel(row.sharePercent)}</p>
+            <p className="admin-stats-expense">Expense: {expenseAmount(row.expensesCents)}</p>
           </section>
         ))}
+        <section className="admin-panel-card admin-stat-card">
+          <h2>Total expense</h2>
+          <div className="admin-stat-value admin-stats-expense">{expenseAmount(payments.expensesCents)}</div>
+          <p>All payment methods</p>
+        </section>
+      </div>
+      <div className="admin-stat-grid admin-stats-totals">
+        <section className="admin-panel-card admin-stat-card">
+          <h2>Total without expense</h2>
+          <div className="admin-stat-value">{formatCents(payments.grossCents)}</div>
+          <p>Cash + Card + E-Transfer</p>
+        </section>
+        <section className="admin-panel-card admin-stat-card">
+          <h2>Total after expense</h2>
+          <div className="admin-stat-value">{formatCents(payments.totalCents)}</div>
+          <p>{formatCents(payments.grossCents)} − {formatCents(payments.expensesCents)} expense</p>
+        </section>
       </div>
       <div className="admin-table-wrap">
         <table className="admin-table admin-stats-breakdown">
@@ -122,6 +157,7 @@ export default async function StatsPage({ searchParams }: { searchParams: Promis
             <tr>
               <th scope="col">Method</th>
               <th scope="col">Amount</th>
+              <th scope="col">Expense</th>
               <th scope="col">Share</th>
               <th scope="col">Comparison</th>
             </tr>
@@ -133,7 +169,8 @@ export default async function StatsPage({ searchParams }: { searchParams: Promis
                   <span className={`admin-stats-method-dot admin-stats-method-${row.key}`} aria-hidden="true" />
                   {row.label}
                 </td>
-                <td>{formatCents(row.amountCents)}</td>
+                <td>{formatCents(row.grossCents)}</td>
+                <td className={row.expensesCents > 0 ? "admin-stats-expense admin-stats-strong" : undefined}>{expenseAmount(row.expensesCents)}</td>
                 <td>{shareLabel(row.sharePercent)}</td>
                 <td>
                   <div className="admin-stats-bars" aria-hidden="true">
@@ -142,7 +179,33 @@ export default async function StatsPage({ searchParams }: { searchParams: Promis
                 </td>
               </tr>
             ))}
-            {payments.totalCents === 0 ? <tr><td colSpan={4}>No cash, card, or e-transfer payments in this period.</td></tr> : null}
+            <tr>
+              <td>
+                <span className="admin-stats-method-dot admin-stats-method-expense" aria-hidden="true" />
+                Total expense
+              </td>
+              <td className="admin-stats-expense admin-stats-strong">{expenseAmount(payments.expensesCents)}</td>
+              <td>—</td>
+              <td>{shareLabel(payments.expenseSharePercent)}</td>
+              <td>
+                <div className="admin-stats-bars" aria-hidden="true">
+                  <span className="admin-stats-method-expense" style={{ width: `${Math.min(payments.expenseSharePercent, 100)}%` }} />
+                </div>
+              </td>
+            </tr>
+            <tr className="admin-stats-total-row">
+              <td>Total without expense</td>
+              <td>{formatCents(payments.grossCents)}</td>
+              <td>—</td>
+              <td colSpan={2}>All payment methods</td>
+            </tr>
+            <tr className="admin-stats-total-row">
+              <td>Total after expense</td>
+              <td>{formatCents(payments.totalCents)}</td>
+              <td className={payments.expensesCents > 0 ? "admin-stats-expense" : undefined}>{expenseAmount(payments.expensesCents)}</td>
+              <td colSpan={2}>Without expense minus total expense</td>
+            </tr>
+            {payments.grossCents === 0 ? <tr><td colSpan={5}>No cash, card, or e-transfer payments in this period.</td></tr> : null}
           </tbody>
         </table>
       </div>

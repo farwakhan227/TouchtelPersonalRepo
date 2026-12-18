@@ -1,6 +1,6 @@
 import { and, count, desc, eq, gte, isNotNull, isNull, lt, lte, ne, or, sql } from "drizzle-orm";
 import { getDb } from "@/db";
-import { orderItems, orderPayments, orders, repairBookings, repairPayments } from "@/db/schema";
+import { expenses, orderItems, orderPayments, orders, repairBookings, repairPayments } from "@/db/schema";
 import { statsInteger, statsTrendBucket, type StatsPeriod } from "@/lib/admin/stats-period";
 import { summarizeRepairChannels, summarizeSalesChannels } from "@/lib/admin/source-stats";
 import { requireAdminCapability } from "@/lib/server/admin/access";
@@ -30,17 +30,26 @@ function onlineMethodBucket(method: string): PaymentMethodKey | null {
   return null;
 }
 
-function methodSummaryRows(amounts: Record<PaymentMethodKey, number>) {
-  const totalCents = paymentMethodKeys.reduce((sum, key) => sum + amounts[key], 0);
+/**
+ * amountCents is what was taken in minus expenses paid with that method (when the expense is
+ * ticked "Deduct this from total cash balance"). Shares use the amounts before expenses.
+ */
+function methodSummaryRows(amounts: Record<PaymentMethodKey, number>, deductions: Record<PaymentMethodKey, number> = emptyMethodAmounts()) {
+  const grossCents = paymentMethodKeys.reduce((sum, key) => sum + amounts[key], 0);
+  const expensesCents = paymentMethodKeys.reduce((sum, key) => sum + deductions[key], 0);
   return {
-    totalCents,
+    grossCents,
+    expensesCents,
+    totalCents: grossCents - expensesCents,
+    expenseSharePercent: grossCents > 0 ? (expensesCents / grossCents) * 100 : 0,
     methods: paymentMethodKeys.map((key) => {
-      const amountCents = amounts[key];
-      const sharePercent = totalCents > 0 ? (amountCents / totalCents) * 100 : 0;
+      const sharePercent = grossCents > 0 ? (amounts[key] / grossCents) * 100 : 0;
       return {
         key,
         label: PAYMENT_METHOD_LABELS[key],
-        amountCents,
+        grossCents: amounts[key],
+        expensesCents: deductions[key],
+        amountCents: amounts[key] - deductions[key],
         sharePercent,
       };
     }),
@@ -178,15 +187,23 @@ export async function getDailySaleSummary(period: StatsPeriod) {
       if (row.source === "online") saleOnlineCents = amount;
       if (row.source === "walk-in") saleInStoreCents = amount;
     }
+    // Expenses marked "Deduct from total in Stats", by expense date (Toronto calendar day).
+    const [expenseRow] = await tx
+      .select({ amount: sql`COALESCE(SUM(${expenses.amountCents}), 0)` })
+      .from(expenses)
+      .where(and(eq(expenses.deductFromStats, true), gte(expenses.expenseDate, period.from), lte(expenses.expenseDate, period.to)));
+
     const repairInStoreCents = statsInteger(repairRow?.revenue);
-    const totalCents = repairInStoreCents + saleOnlineCents + saleInStoreCents;
+    const grossCents = repairInStoreCents + saleOnlineCents + saleInStoreCents;
+    const expensesCents = statsInteger(expenseRow?.amount);
+    const totalCents = grossCents - expensesCents;
     const channels = [
       { key: "repairInStore" as const, label: "Repair in-store", amountCents: repairInStoreCents },
       { key: "saleOnline" as const, label: "Sale online", amountCents: saleOnlineCents },
       { key: "saleInStore" as const, label: "Sale in-store", amountCents: saleInStoreCents },
     ].map((row) => ({
       ...row,
-      sharePercent: totalCents > 0 ? (row.amountCents / totalCents) * 100 : 0,
+      sharePercent: grossCents > 0 ? (row.amountCents / grossCents) * 100 : 0,
     }));
     return {
       from: period.from,
@@ -194,6 +211,8 @@ export async function getDailySaleSummary(period: StatsPeriod) {
       repairInStoreCents,
       saleOnlineCents,
       saleInStoreCents,
+      grossCents,
+      expensesCents,
       totalCents,
       channels,
     };
@@ -254,6 +273,21 @@ export async function getPaymentMethodSummary(period: StatsPeriod) {
       ))
       .groupBy(orders.paymentMethod);
 
+    // Expenses ticked "Deduct this from total cash balance", by expense date and the method used to pay.
+    const [expenseRow] = await tx
+      .select({
+        cash: sql`COALESCE(SUM(${expenses.cashCents}), 0)`,
+        card: sql`COALESCE(SUM(${expenses.cardCents}), 0)`,
+        etransfer: sql`COALESCE(SUM(${expenses.etransferCents}), 0)`,
+      })
+      .from(expenses)
+      .where(and(eq(expenses.deductFromStats, true), gte(expenses.expenseDate, period.from), lte(expenses.expenseDate, period.to)));
+    const deductions = {
+      cash: statsInteger(expenseRow?.cash),
+      card: statsInteger(expenseRow?.card),
+      etransfer: statsInteger(expenseRow?.etransfer),
+    };
+
     for (const row of [...walkInTenders, ...repairTenders]) {
       if (!isPaymentMethodKey(row.method)) continue;
       amounts[row.method] += statsInteger(row.revenue);
@@ -267,7 +301,7 @@ export async function getPaymentMethodSummary(period: StatsPeriod) {
     return {
       from: period.from,
       to: period.to,
-      ...methodSummaryRows(amounts),
+      ...methodSummaryRows(amounts, deductions),
     };
   });
 }

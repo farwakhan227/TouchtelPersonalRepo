@@ -3,6 +3,7 @@ import { getDb, type DatabaseTransaction } from "@/db";
 import { affectedRows } from "@/db/result";
 import { cashVault, expenses } from "@/db/schema";
 import { torontoDateOf } from "@/lib/admin/calendar-date";
+import { isExpensePaymentMethod } from "@/lib/admin/expense-payment";
 import { cleanText } from "@/lib/server/catalog/text";
 
 export class ExpenseError extends Error {
@@ -26,6 +27,35 @@ function readDate(value: FormDataEntryValue | null) {
   const parsed = new Date(`${date}T12:00:00Z`);
   if (Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== date) return null;
   return date;
+}
+
+/**
+ * How the expense was paid. A single method takes the whole amount; split takes the
+ * Cash / Card machine / E-Transfer amounts, which must add up to the expense amount.
+ */
+function readPayment(form: FormData, amountCents: number) {
+  const method = String(form.get("paymentMethod") ?? "cash");
+  if (!isExpensePaymentMethod(method)) throw new ExpenseError("invalid-payment");
+  if (method !== "split") {
+    return {
+      paymentMethod: method,
+      cashCents: method === "cash" ? amountCents : 0,
+      cardCents: method === "card" ? amountCents : 0,
+      etransferCents: method === "etransfer" ? amountCents : 0,
+    };
+  }
+  const part = (key: string) => {
+    const text = String(form.get(key) ?? "").trim();
+    if (!text) return 0;
+    const cents = readMoney(text);
+    if (cents == null) throw new ExpenseError("invalid-split");
+    return cents;
+  };
+  const cashCents = part("splitCash");
+  const cardCents = part("splitCard");
+  const etransferCents = part("splitEtransfer");
+  if (cashCents + cardCents + etransferCents !== amountCents) throw new ExpenseError("invalid-split");
+  return { paymentMethod: method, cashCents, cardCents, etransferCents };
 }
 
 async function ensureVault(tx: DatabaseTransaction) {
@@ -85,13 +115,15 @@ export async function createExpense(form: FormData, adminId: string) {
   const type = cleanText(form.get("type"), 120);
   const note = cleanText(form.get("note"), 500) || null;
   const amountCents = readMoney(form.get("amount"));
+  const deductFromStats = form.get("deductFromStats") === "1";
   if (!type) throw new ExpenseError("invalid-type");
   if (amountCents == null || amountCents < 1) throw new ExpenseError("invalid-amount");
+  const payment = readPayment(form, amountCents);
   const now = new Date().toISOString();
   const id = crypto.randomUUID();
   await getDb().transaction(async (tx) => {
     const vault = await ensureVault(tx);
-    if (vault.cashCents < amountCents) throw new ExpenseError("insufficient-cash");
+    // The cash vault is hidden in the admin, so it no longer blocks expenses. It may go below zero.
     const vaultAfterCents = vault.cashCents - amountCents;
     await tx.insert(expenses).values({
       id,
@@ -101,6 +133,8 @@ export async function createExpense(form: FormData, adminId: string) {
       amountCents,
       vaultBeforeCents: vault.cashCents,
       vaultAfterCents,
+      deductFromStats,
+      ...payment,
       adminId,
       createdAt: now,
       updatedAt: now,
@@ -119,14 +153,15 @@ export async function updateExpense(form: FormData, adminId: string) {
   const type = cleanText(form.get("type"), 120);
   const note = cleanText(form.get("note"), 500) || null;
   const amountCents = readMoney(form.get("amount"));
+  const deductFromStats = form.get("deductFromStats") === "1";
   if (!expenseDate) throw new ExpenseError("invalid-date");
   if (!type) throw new ExpenseError("invalid-type");
   if (amountCents == null || amountCents < 1) throw new ExpenseError("invalid-amount");
+  const payment = readPayment(form, amountCents);
   const now = new Date().toISOString();
   await getDb().transaction(async (tx) => {
     const vault = await ensureVault(tx);
     const restored = vault.cashCents + current.amountCents;
-    if (restored < amountCents) throw new ExpenseError("insufficient-cash");
     const vaultAfterCents = restored - amountCents;
     const updated = await tx
       .update(expenses)
@@ -137,6 +172,8 @@ export async function updateExpense(form: FormData, adminId: string) {
         amountCents,
         vaultBeforeCents: restored,
         vaultAfterCents,
+        deductFromStats,
+        ...payment,
         updatedAt: now,
       })
       .where(eq(expenses.id, current.id));

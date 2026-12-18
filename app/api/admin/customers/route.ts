@@ -29,7 +29,7 @@ export async function POST(request: Request) {
   const text = (key: string) => String(form.get(key) ?? "");
   try {
     const id = await createStoreCustomer({ name: text("name"), phone: text("phone"), email: text("email") });
-    return adminRedirect(`/admin/customers/${id}`, request);
+    return adminRedirect(`/admin/customers/${id}?created=1`, request);
   } catch (error) {
     if (error instanceof CustomerFormError) return adminRedirect(`/admin/customers/new?error=${error.code}`, request);
     console.error("Customer create failed");

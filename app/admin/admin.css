@@ -377,8 +377,14 @@
 .admin-stats-bars span { display: block; height: 8px; border-radius: 3px; }
 .admin-stats-bar-products { background: #ed0014; }
 .admin-stats-bar-repairs { background: #1976d2; }
-.admin-stats-method-cash,
+.admin-stats-method-cash { background: #16b32c; }
 .admin-stats-channel-repairInStore { background: #ed0014; }
+.admin-stats-method-expense { background: #ed0014; }
+.admin-stats .admin-stats-expense { color: #ed0014; }
+.admin-stats .admin-stats-strong { font-weight: 700; }
+.admin-stats .admin-stat-card p.admin-stats-expense { margin-top: 2px; }
+.admin-stats .admin-stats-totals { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 12px; }
+.admin-stats .admin-stats-total-row td { font-weight: 700; background: #f7f8fa; }
 .admin-stats-method-card,
 .admin-stats-channel-saleOnline { background: #1976d2; }
 .admin-stats-method-etransfer,
@@ -391,6 +397,7 @@
   }
 }
 @media (max-width: 520px) {
+  .admin-stats .admin-stats-totals,
   .admin-stats .admin-stat-grid-3,
   .admin-stats .admin-stat-grid-4 {
     grid-template-columns: 1fr;
@@ -1070,6 +1077,18 @@
   font-weight: 400;
   resize: vertical;
 }
+/* Expense form: payment method buttons match the In-store sale page. */
+.admin-expenses .expense-payment { margin: 0; padding: 0; border: 0; min-width: 0; }
+.admin-expenses .expense-payment > legend { padding: 0; margin-bottom: 8px; font-size: 14px; font-weight: 700; color: #101113; }
+.admin-expenses .expense-payment .in-store-payments { gap: 8px; margin: 0 0 12px; }
+.admin-app .admin-expenses .expense-payment .in-store-payments label { flex-direction: row; align-items: center; gap: 8px; min-width: 150px; padding: 10px 14px; border: 1px solid #e5e9ee; border-radius: 6px; background: #fff; cursor: pointer; font-size: 14px; }
+.admin-app .admin-expenses .expense-payment .in-store-payments label:has(input:checked) { border-color: #ed0014; background: #fff2f3; color: #9d0010; }
+.admin-app .admin-expenses :is(.expense-payment, .expense-deduct-check) input:is([type="radio"], [type="checkbox"]) { width: 18px; height: 18px; min-height: 18px; flex: 0 0 18px; margin: 0; padding: 0; accent-color: #ed0014; }
+.admin-app .admin-expenses .expense-deduct-check { align-self: end; min-height: 44px; font-weight: 500; }
+.admin-expenses .expense-split-grid { margin-bottom: 8px; }
+.admin-expenses .expense-payment > p { margin: 4px 0; }
+.admin-expenses .expense-split-gap { color: #b00012; font-weight: 600; }
+
 .admin-expenses .admin-table td {
   vertical-align: middle;
 }
@@ -1085,9 +1104,19 @@
 .admin-app .admin-expenses .expense-edit-link {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   height: 36px;
+  min-height: 36px;
+  padding: 0 14px;
   line-height: 1;
+  text-decoration: none;
 }
+.admin-expenses .expense-table th,
+.admin-expenses .expense-table td { text-align: left; }
+.admin-expenses .expense-table .expense-nowrap { white-space: nowrap; }
+.admin-expenses .expense-table .expense-note { max-width: 280px; overflow-wrap: anywhere; }
+.admin-expenses .expense-table .expense-actions-cell { width: 1%; white-space: nowrap; }
+.admin-expenses .expense-row-actions { justify-content: flex-end; }
 .admin-app .admin-expenses .expense-row-actions .admin-danger {
   display: inline-flex;
   align-items: center;
@@ -1756,6 +1785,9 @@
 :is(.admin-repair-create, .in-store-sale) .in-store-payments legend { margin-bottom: 8px; color: #5a6270; font-size: 12px; }
 :is(.admin-repair-create, .in-store-sale) .in-store-payments label { flex-direction: row; align-items: center; gap: 7px; padding: 8px 10px; border: 1px solid #e5e9ee; border-radius: 6px; background: #fff; cursor: pointer; font-size: 13px; }
 :is(.admin-repair-create, .in-store-sale) .in-store-payments label:has(input:checked) { border-color: #ed0014; background: #fff2f3; color: #9d0010; }
+/* An option that cannot be chosen (e.g. Add tax with Card machine): faded, grey and not clickable. */
+:is(.admin-repair-create, .in-store-sale) .in-store-payments label:is(.is-disabled, :has(input:disabled)) { opacity: 0.45; cursor: not-allowed; background: #f3f4f6; border-color: #e5e9ee; color: #5a6270; }
+:is(.admin-repair-create, .in-store-sale) .in-store-payments label:is(.is-disabled, :has(input:disabled)) input { cursor: not-allowed; }
 .admin-app :is(.admin-repair-create, .in-store-sale) input:is([type="radio"], [type="checkbox"]) { width: 16px; height: 16px; min-height: 16px; flex: 0 0 16px; margin: 0; padding: 0; accent-color: #ed0014; }
 .repair-payment-host.in-store-sale :is(.in-store-customer, .in-store-section) {
   box-sizing: border-box;
